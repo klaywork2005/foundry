@@ -1,14 +1,11 @@
-import { Component, signal } from '@angular/core';
-import {RouterOutlet, Routes} from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { Sidebar } from './layout/sidebar/sidebar';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Sidebar],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('frontend');
-  protected readonly description = signal('Inventory, production and sales management system.');
-  protected readonly environment = signal('Development environment');
-}
+export class App {}

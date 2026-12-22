@@ -74,6 +74,7 @@
   .filters {
     flex-wrap: wrap;
   }
+  .actions a,
   input,
   button {
     min-width: 0;
@@ -85,9 +86,23 @@
     color: #151515;
     opacity: 1;
   }
+  .actions a,
   button {
     font-weight: 600;
     font-size: 14px;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+  .actions a {
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
   }
   .primary {
     background: #151515;
@@ -304,7 +319,8 @@
 }
 @media print {
   body:has(.orders .slip) {
-    aside,
+    app-sidebar,
+    .orders .back,
     .orders .actions {
       display: none;
     }

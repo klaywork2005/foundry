@@ -1,0 +1,63 @@
+<main class="orders">
+  @if (order(); as current) {
+    <a class="back" [routerLink]="['/orders', current.id]">← Back to order #{{ current.id }}</a>
+    <header>
+      <div>
+        <h1>Packing slip</h1>
+        <p>Order #{{ current.id }} · {{ current.store }} #{{ current.reference }}</p>
+      </div>
+      <div class="actions"><button type="button" disabled class="primary">Print slip</button></div>
+    </header>
+    @if (current.id === '1048') {
+      <article class="box slip">
+        <strong class="brand">Foundry</strong>
+        <div class="columns">
+          <div class="stack">
+            <div>
+              <h2>Ship to</h2>
+              <address>
+                Alex Morgan<br />125 Example Lane<br />Portland, OR 97205<br />United States
+              </address>
+            </div>
+          </div>
+          <div class="stack">
+            <dl>
+              <div>
+                <dt>Order date</dt>
+                <dd>Dec 19, 2026</dd>
+              </div>
+              <div>
+                <dt>Service</dt>
+                <dd>USPS Ground Advantage</dd>
+              </div>
+              <div>
+                <dt>Quantity</dt>
+                <dd>4 items</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <h2>Package contents</h2>
+        <div class="line">
+          <div><strong>Ribbed planter</strong><small>PL-04 · Matte black PLA · 120 mm</small></div>
+          <b>× 2</b>
+        </div>
+        <div class="line">
+          <div><strong>Drainage tray</strong><small>TR-04 · Matte black PLA · 120 mm</small></div>
+          <b>× 2</b>
+        </div>
+        <p>Thank you for supporting our print shop.</p>
+      </article>
+    } @else {
+      <section class="box">
+        <h2>{{ current.customer }}</h2>
+        <div class="line"><strong>{{ current.item }}</strong><b>{{ current.total }}</b></div>
+        <p>{{ current.status }} · Ship by {{ current.shipBy }}</p>
+        <p>Shipping address unavailable. This slip is incomplete.</p>
+      </section>
+    }
+  } @else {
+    <a class="back" routerLink="/orders">← Back to orders</a>
+    <h1>Order not found</h1>
+  }
+</main>

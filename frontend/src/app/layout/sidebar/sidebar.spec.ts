@@ -1,0 +1,38 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Sidebar } from './sidebar';
+
+describe('Sidebar', () => {
+  let component: Sidebar;
+  let fixture: ComponentFixture<Sidebar>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Sidebar],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Sidebar);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('displays the Foundry wordmark', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.wordmark')?.textContent).toContain('Foundry');
+  });
+
+  it('renders the main navigation', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('nav[aria-label="Main"]')).not.toBeNull();
+  });
+
+  it('links to Orders', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('nav a[href="/orders"]')?.textContent?.trim()).toBe('Orders');
+  });
+});

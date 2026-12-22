@@ -1,10 +1,13 @@
-mimport { TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { routes } from './app.routes';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes)],
     })
       .compileComponents();
   });
@@ -15,10 +18,81 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('redirects to Dashboard and switches pages using the sidebar links', async () => {
     const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await router.navigateByUrl('/');
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+
+    const dashboard = root.querySelector<HTMLAnchorElement>('nav a[href="/dashboard"]')!;
+    const orders = root.querySelector<HTMLAnchorElement>('nav a[href="/orders"]')!;
+    expect(orders.textContent?.trim()).toBe('Orders');
+    expect(router.url).toBe('/dashboard');
+    expect(dashboard.getAttribute('aria-current')).toBe('page');
+    expect(root.querySelector('h1')?.textContent).toBe('Dashboard');
+
+    orders.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/orders');
+    expect(root.querySelector('h1')?.textContent).toBe('Orders');
+    expect(root.querySelector('nav a.active')).toBe(orders);
+    expect(orders.getAttribute('aria-current')).toBe('page');
+    expect(dashboard.hasAttribute('aria-current')).toBe(false);
+
+    dashboard.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard');
+    expect(root.querySelector('nav a.active')).toBe(dashboard);
+    expect(root.querySelector('h1')?.textContent).toBe('Dashboard');
+  });
+
+  it('opens new orders, details, and fulfillment pages from links', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await router.navigateByUrl('/dashboard');
+    await fixture.whenStable();
+    async function follow(url: string, title: string) {
+      const link = root.querySelector<HTMLAnchorElement>('.page-content a[href="' + url + '"]');
+      expect(link).toBeTruthy();
+      link!.click();
+      await fixture.whenStable();
+      expect(router.url).toBe(url);
+      expect(root.querySelector('h1')?.textContent).toBe(title);
+      expect(root.querySelector('nav a.active')?.textContent?.trim()).toBe('Orders');
+    }
+    await follow('/orders', 'Orders');
+    await follow('/orders/new', 'New order');
+    await follow('/orders', 'Orders');
+    await follow('/orders/1048', 'Order #1048');
+    await follow('/orders/1048/print-plan', 'Print plan');
+    await follow('/orders/1048', 'Order #1048');
+    await follow('/orders/1048/shipment', 'Prepare shipment');
+    await follow('/orders/1048/packing-slip', 'Packing slip');
+    await follow('/orders/1048', 'Order #1048');
+    await follow('/orders', 'Orders');
+  });
+
+  it('updates the customer on ID changes and handles unknown URLs', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    for (const [url, text] of [
+      ['/orders/1048', 'Alex Morgan'],
+      ['/orders/1050', 'Nora Reed'],
+      ['/orders/1050/shipment', 'Nora Reed'],
+      ['/orders/1050/packing-slip', 'Nora Reed'],
+      ['/orders/9999', 'Order not found'],
+      ['/missing', 'Dashboard'],
+    ]) {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      expect(root.querySelector('main')?.textContent).toContain(text);
+    }
+    expect(router.url).toBe('/dashboard');
   });
 });
