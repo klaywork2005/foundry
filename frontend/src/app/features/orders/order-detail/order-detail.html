@@ -1,0 +1,108 @@
+<main class="orders">
+  @if (order(); as current) {
+    <a class="back" routerLink="/orders">← Back to orders</a>
+    <header>
+      <div>
+        <h1>Order #{{ current.id }}</h1>
+        <p>{{ current.store }} #{{ current.reference }}@if (current.id === '1048') { · Placed Dec 19, 2026 }</p>
+      </div>
+      <div class="actions">
+        <a routerLink="print-plan">Print plan</a>
+        <a routerLink="packing-slip">Packing slip</a>
+        <a routerLink="shipment" class="primary">Prepare shipment</a>
+      </div>
+    </header>
+    @if (current.id === '1048') {
+      <div class="columns">
+        <div class="stack">
+          <section class="box">
+            <h2>Order items</h2>
+            <div class="line">
+              <div>
+                <strong>Ribbed planter × 2</strong><small>PL-04 · Matte black PLA · 120 mm</small>
+              </div>
+              <b>$48.00</b>
+            </div>
+            <div class="line">
+              <div>
+                <strong>Drainage tray × 2</strong><small>TR-04 · Matte black PLA · 120 mm</small>
+              </div>
+              <b>$12.00</b>
+            </div>
+            <dl>
+              <div>
+                <dt>Subtotal</dt>
+                <dd>$60.00</dd>
+              </div>
+              <div>
+                <dt>Shipping</dt>
+                <dd>$6.00</dd>
+              </div>
+              <div>
+                <dt>Tax</dt>
+                <dd>$0.00</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>$66.00</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="box">
+            <h2>Order history</h2>
+            <div class="line">
+              <div><strong>Printing started</strong><small>Studio 01 · Ribbed planter</small></div>
+              <b>10:30 AM</b>
+            </div>
+            <div class="line">
+              <div><strong>Payment confirmed</strong><small>Imported from Etsy</small></div>
+              <b>Dec 19</b>
+            </div>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="box">
+            <h2>Fulfillment</h2>
+            <dl>
+              <div>
+                <dt>Status</dt>
+                <dd><span class="status">Printing</span></dd>
+              </div>
+              <div>
+                <dt>Ship by</dt>
+                <dd>Dec 22</dd>
+              </div>
+              <div>
+                <dt>Payment</dt>
+                <dd>Paid</dd>
+              </div>
+              <div>
+                <dt>Service</dt>
+                <dd>USPS Ground Advantage</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="box">
+            <h2>Ship to</h2>
+            <address>
+              Alex Morgan<br />125 Example Lane<br />Portland, OR 97205<br />United States
+            </address>
+          </section>
+          <section class="box">
+            <h2>Buyer note</h2>
+            <p>Please pack each planter with its tray.</p>
+          </section>
+        </div>
+      </div>
+    } @else {
+      <section class="box">
+        <h2>{{ current.customer }}</h2>
+        <div class="line"><strong>{{ current.item }}</strong><b>{{ current.total }}</b></div>
+        <p>{{ current.status }} · Ship by {{ current.shipBy }}</p>
+      </section>
+    }
+  } @else {
+    <a class="back" routerLink="/orders">← Back to orders</a>
+    <h1>Order not found</h1>
+  }
+</main>
