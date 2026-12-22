@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Foundry | shipment</title><link rel="stylesheet" href="orders.css"><body><app-root><aside>
+  <div class="wordmark">Foundry</div>
+  <nav aria-label="Main">
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z" /></svg>
+      Dashboard
+    </button>
+    <button type="button" disabled aria-current="page">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14l2 16H3z M9 8V5a3 3 0 0 1 6 0v3" /></svg>
+      Orders
+    </button>
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9V3h12v6 M6 17H3V9h18v8h-3 M6 14h12v7H6z M17 11.5h1" /></svg>
+      Production
+    </button>
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5" /></svg>
+      Inventory
+    </button>
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z M8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2" /></svg>
+      Products
+    </button>
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18l7-7 4 4 7-9 M14 6h7v7" /></svg>
+      Sales
+    </button>
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-7 M12 20V4 M20 20V9" /></svg>
+      Stats
+    </button>
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2" /></svg>
+      Connections
+    </button>
+    <button type="button" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.5 2 .9 2.4-1.1 2 3.5-1.9 1.9v4.6l1.9 1.9-2 3.5-2.4-1.1-2 .9L14 22h-4l-.7-2.5-2-.9-2.4 1.1-2-3.5 1.9-1.9V9.7L2.9 7.8l2-3.5 2.4 1.1 2-.9z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0" /></svg>
+      Settings
+    </button>
+  </nav>
+</aside>
+
+<main class="orders">
+  <header>
+    <div>
+      <h1>Prepare shipment</h1>
+      <p>Order #1048 · Etsy #7821048 · Ship by Dec 22</p>
+    </div>
+    <div class="actions">
+      <button type="button" disabled>Packing slip</button
+      ><button type="button" disabled class="primary">Confirm shipment</button>
+    </div>
+  </header>
+  <div class="columns">
+    <div class="stack">
+      <section class="box">
+        <h2>Items to pack</h2>
+        <div class="line">
+          <div><strong>Ribbed planter</strong><small>PL-04 · Matte black PLA · 120 mm</small></div>
+          <b>× 2</b>
+        </div>
+        <div class="line">
+          <div><strong>Drainage tray</strong><small>TR-04 · Matte black PLA · 120 mm</small></div>
+          <b>× 2</b>
+        </div>
+        <p>Printing in progress. Both print jobs must be complete before dispatch.</p>
+      </section>
+      <section class="box">
+        <h2>Package & tracking</h2>
+        <div class="fields">
+          <label>Carrier<input disabled value="USPS" /></label
+          ><label>Service<input disabled value="Ground Advantage" /></label
+          ><label>Box size (in)<input disabled value="12 × 8 × 6" /></label
+          ><label>Packed weight<input disabled value="1 lb 4 oz" /></label
+          ><label>Tracking number<input disabled value="Pending label" /></label
+          ><label>Ship date<input disabled value="Dec 22, 2026" /></label>
+        </div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="box">
+        <h2>Ship to</h2>
+        <address>
+          Alex Morgan<br />125 Example Lane<br />Portland, OR 97205<br />United States
+        </address>
+      </section>
+      <section class="box">
+        <h2>Store update</h2>
+        <dl>
+          <div>
+            <dt>Store</dt>
+            <dd>Etsy</dd>
+          </div>
+          <div>
+            <dt>Order</dt>
+            <dd>#7821048</dd>
+          </div>
+          <div>
+            <dt>Tracking</dt>
+            <dd>Not sent</dd>
+          </div>
+          <div>
+            <dt>Buyer notification</dt>
+            <dd>Pending</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="box">
+        <h2>Packing note</h2>
+        <p>Please pack each planter with its tray.</p>
+      </section>
+    </div>
+  </div>
+</main>
+</app-root></body></html>

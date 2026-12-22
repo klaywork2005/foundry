@@ -1,0 +1,103 @@
+<main class="orders">
+  <header>
+    <div>
+      <h1>Orders</h1>
+      <p>6 orders across 3 stores · Last synced at 10:42 AM</p>
+    </div>
+    <div class="actions">
+      <button type="button" disabled>Sync orders</button
+      ><button type="button" disabled class="primary">＋ New order</button>
+    </div>
+  </header>
+  <dl class="counts">
+    <div class="box">
+      <dt>Open orders</dt>
+      <dd>5</dd>
+    </div>
+    <div class="box">
+      <dt>Needs review</dt>
+      <dd>1</dd>
+    </div>
+    <div class="box">
+      <dt>In production</dt>
+      <dd>3</dd>
+    </div>
+    <div class="box">
+      <dt>Ready to ship</dt>
+      <dd>1</dd>
+    </div>
+  </dl>
+  <section class="box ledger" aria-label="All orders">
+    <div class="filters">
+      <input
+        type="search"
+        disabled
+        aria-label="Search orders"
+        placeholder="Search order, customer or product"
+      /><button type="button" disabled>All stores &#8964;</button
+      ><button type="button" disabled>All statuses &#8964;</button>
+    </div>
+    <table aria-label="Orders by storefront">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Store</th>
+          <th scope="col">Customer</th>
+          <th scope="col">Status</th>
+          <th scope="col">Ship by</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">#1050</th>
+          <td>Shopify<small>#2062</small></td>
+          <td>Nora Reed<small>Cable clips × 6</small></td>
+          <td><span class="status">Needs review</span></td>
+          <td><span class="mobile">Ship by </span>Dec 21</td>
+          <td>$18.00</td>
+        </tr>
+        <tr>
+          <th scope="row">#1049</th>
+          <td>eBay<small>#35-1908</small></td>
+          <td>Jordan Lee<small>Camera mount</small></td>
+          <td><span class="status">Queued</span></td>
+          <td><span class="mobile">Ship by </span>Dec 21</td>
+          <td>$32.00</td>
+        </tr>
+        <tr>
+          <th scope="row">#1048</th>
+          <td>Etsy<small>#7821048</small></td>
+          <td>Alex Morgan<small>Ribbed planter + 1</small></td>
+          <td><span class="status">Printing</span></td>
+          <td><span class="mobile">Ship by </span>Dec 22</td>
+          <td>$66.00</td>
+        </tr>
+        <tr>
+          <th scope="row">#1047</th>
+          <td>Shopify<small>#2061</small></td>
+          <td>Sam Patel<small>Desk organizer</small></td>
+          <td><span class="status">Ready to ship</span></td>
+          <td><span class="mobile">Ship by </span>Dec 22</td>
+          <td>$42.00</td>
+        </tr>
+        <tr>
+          <th scope="row">#1046</th>
+          <td>Etsy<small>#7821046</small></td>
+          <td>Avery Park<small>Mini vase × 3</small></td>
+          <td><span class="status">Queued</span></td>
+          <td><span class="mobile">Ship by </span>Dec 23</td>
+          <td>$54.00</td>
+        </tr>
+        <tr>
+          <th scope="row">#1045</th>
+          <td>eBay<small>#35-1907</small></td>
+          <td>Taylor Kim<small>Headphone stand</small></td>
+          <td><span class="status">Shipped</span></td>
+          <td><span class="mobile">Ship by </span>Dec 20</td>
+          <td>$38.00</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>

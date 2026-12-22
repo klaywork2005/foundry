@@ -1,0 +1,17 @@
+$background-color: #ffffff;
+$primary-text: #000000;
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: $background-color;
+  color: $primary-text;
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
