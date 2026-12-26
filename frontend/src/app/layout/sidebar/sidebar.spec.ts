@@ -35,4 +35,9 @@ describe('Sidebar', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('nav a[href="/orders"]')?.textContent?.trim()).toBe('Orders');
   });
+
+  it('links to Products', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('nav a[href="/products"]')?.textContent?.trim()).toBe('Products');
+  });
 });
