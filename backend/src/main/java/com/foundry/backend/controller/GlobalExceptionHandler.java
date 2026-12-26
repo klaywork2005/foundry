@@ -2,6 +2,7 @@ package com.foundry.backend.controller;
 
 import com.foundry.backend.dto.ApiErrorResponse;
 import com.foundry.backend.service.DuplicateResourceException;
+import com.foundry.backend.service.InvalidStateTransitionException;
 import com.foundry.backend.service.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +34,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicate(DuplicateResourceException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(InvalidStateTransitionException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidTransition(InvalidStateTransitionException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
     }
 

@@ -1,5 +1,6 @@
 package com.foundry.backend.service;
 
+import com.foundry.backend.dto.CalculateItemCostRequest;
 import com.foundry.backend.dto.CreatePhysicalItemRequest;
 import com.foundry.backend.dto.PhysicalItemResponse;
 import com.foundry.backend.entity.PhysicalItem;
@@ -14,6 +15,7 @@ import com.foundry.backend.repository.ProductSizeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -23,16 +25,19 @@ public class InventoryService {
     private final ProductDesignRepository designRepository;
     private final ProductSizeRepository sizeRepository;
     private final ProductFinishRepository finishRepository;
+    private final ProductionCostService productionCostService;
 
     public InventoryService(
             PhysicalItemRepository physicalItemRepository,
             ProductDesignRepository designRepository,
             ProductSizeRepository sizeRepository,
-            ProductFinishRepository finishRepository) {
+            ProductFinishRepository finishRepository,
+            ProductionCostService productionCostService) {
         this.physicalItemRepository = physicalItemRepository;
         this.designRepository = designRepository;
         this.sizeRepository = sizeRepository;
         this.finishRepository = finishRepository;
+        this.productionCostService = productionCostService;
     }
 
     @Transactional(readOnly = true)
@@ -77,5 +82,40 @@ public class InventoryService {
         PhysicalItem saved = physicalItemRepository.save(
                 new PhysicalItem(design, size, finish, request.itemCode(), request.productionCost()));
         return PhysicalItemResponse.from(saved);
+    }
+
+    @Transactional
+    public PhysicalItemResponse updateItemStatus(Long itemId, PhysicalItemStatus newStatus) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("Status is required");
+        }
+        PhysicalItem item = physicalItemRepository.findById(itemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Physical item not found: " + itemId));
+
+        if (!item.canTransitionTo(newStatus)) {
+            String nextHint = item.nextAllowedStatus()
+                    .map(s -> " Next allowed status is " + s + ".")
+                    .orElse(" Item is already in terminal status " + item.getStatus() + ".");
+            throw new InvalidStateTransitionException(
+                    "Cannot move item " + item.getItemCode() + " from " + item.getStatus()
+                            + " to " + newStatus + "." + nextHint);
+        }
+
+        item.setStatus(newStatus);
+        return PhysicalItemResponse.from(physicalItemRepository.save(item));
+    }
+
+    @Transactional
+    public PhysicalItemResponse calculateAndSaveProductionCost(
+            Long itemId, CalculateItemCostRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Cost request is required");
+        }
+        PhysicalItem item = physicalItemRepository.findById(itemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Physical item not found: " + itemId));
+
+        BigDecimal totalCost = productionCostService.calculateProductionCost(request.toProductionCostInput());
+        item.setProductionCost(totalCost);
+        return PhysicalItemResponse.from(physicalItemRepository.save(item));
     }
 }
