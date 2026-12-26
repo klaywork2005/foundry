@@ -1,0 +1,128 @@
+<main class="products">
+  <header>
+    <div>
+      <h1>Products</h1>
+      <p>Catalog designs, 25-variant pricing matrix, and physical inventory items from the API.</p>
+    </div>
+    <button type="button" (click)="loadCatalog(); loadItems()">Refresh</button>
+  </header>
+
+  <section class="panels">
+    <article class="card">
+      <h2>Product Designs</h2>
+
+      @if (loadingDesigns()) {
+        <p class="state">Loading designs...</p>
+      } @else if (designsError(); as error) {
+        <p class="state error" role="alert">{{ error }}</p>
+      } @else if (designs().length === 0) {
+        <p class="state">No product designs yet. Create one via POST /api/designs to see its 25 variants.</p>
+      } @else {
+        <ul class="design-list">
+          @for (design of designs(); track design.id) {
+            <li>
+              <button
+                type="button"
+                class="design-row"
+                [class.selected]="selectedDesign()?.id === design.id"
+                (click)="selectDesign(design)"
+              >
+                <span class="name">{{ design.name }}</span>
+                <span class="sku">{{ design.skuPrefix }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </article>
+
+    <article class="card">
+      <h2>
+        @if (selectedDesign(); as design) {
+          {{ design.name }} — Variant Pricing
+        } @else {
+          Variant Pricing
+        }
+      </h2>
+
+      @if (loadingVariants()) {
+        <p class="state">Loading variant pricing...</p>
+      } @else if (variantsError(); as error) {
+        <p class="state error" role="alert">{{ error }}</p>
+      } @else if (variants().length === 0) {
+        <p class="state">Select a design to view its size and finish prices.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Size</th>
+                <th>Finish</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (variant of variants(); track variant.sizeInches + '-' + variant.finishCode) {
+                <tr>
+                  <td>{{ variant.sizeInches }}"</td>
+                  <td>
+                    {{ variant.finishName }}
+                    @if (variant.handpainted) {
+                      <span class="badge">Handpainted</span>
+                    }
+                  </td>
+                  <td class="num">{{ variant.price | currency }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </section>
+
+  <section class="card inventory-card">
+    <h2>Physical Inventory Items</h2>
+
+    @if (loadingItems()) {
+      <p class="state">Loading physical items...</p>
+    } @else if (itemsError(); as error) {
+      <p class="state error" role="alert">{{ error }}</p>
+    } @else if (items().length === 0) {
+      <p class="state">No physical items recorded yet. Add one via POST /api/items.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item Code</th>
+              <th>Design</th>
+              <th>Variant</th>
+              <th>Status</th>
+              <th class="num">Cost</th>
+              <th class="num">List Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td class="mono">{{ item.itemCode }}</td>
+                <td>{{ item.designName }}</td>
+                <td>{{ item.sizeInches }}" {{ item.finishName }}</td>
+                <td><span class="badge">{{ item.status }}</span></td>
+                <td class="num">
+                  @if (item.productionCost !== null) {
+                    {{ item.productionCost | currency }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="num">{{ item.listPrice | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
