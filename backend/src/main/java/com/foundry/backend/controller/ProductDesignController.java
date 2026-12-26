@@ -4,6 +4,7 @@ import com.foundry.backend.dto.CreateProductDesignRequest;
 import com.foundry.backend.dto.DesignVariantResponse;
 import com.foundry.backend.dto.ProductDesignResponse;
 import com.foundry.backend.service.CatalogService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,7 +33,7 @@ public class ProductDesignController {
 
     @PostMapping
     public ResponseEntity<ProductDesignResponse> createDesign(
-            @RequestBody CreateProductDesignRequest request) {
+            @Valid @RequestBody CreateProductDesignRequest request) {
         ProductDesignResponse created = catalogService.createDesign(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }

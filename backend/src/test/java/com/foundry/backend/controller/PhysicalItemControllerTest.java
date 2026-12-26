@@ -66,4 +66,24 @@ class PhysicalItemControllerTest {
                 .andExpect(jsonPath("$.itemCode").value("DRG-10-BRZ-0001"))
                 .andExpect(jsonPath("$.listPrice").value(60.00));
     }
+
+    @Test
+    void shouldReturn400WhenPhysicalItemRequestIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/items")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "designId": null,
+                                  "sizeInches": 0,
+                                  "finishCode": "BRZ",
+                                  "itemCode": "DRG-10-BRZ-0001",
+                                  "productionCost": -5.00
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.fieldErrors.designId").exists())
+                .andExpect(jsonPath("$.fieldErrors.sizeInches").exists())
+                .andExpect(jsonPath("$.fieldErrors.productionCost").exists());
+    }
 }

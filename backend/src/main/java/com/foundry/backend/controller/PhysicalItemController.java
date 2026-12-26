@@ -4,6 +4,7 @@ import com.foundry.backend.dto.CreatePhysicalItemRequest;
 import com.foundry.backend.dto.PhysicalItemResponse;
 import com.foundry.backend.entity.PhysicalItemStatus;
 import com.foundry.backend.service.InventoryService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +34,7 @@ public class PhysicalItemController {
 
     @PostMapping
     public ResponseEntity<PhysicalItemResponse> createItem(
-            @RequestBody CreatePhysicalItemRequest request) {
+            @Valid @RequestBody CreatePhysicalItemRequest request) {
         PhysicalItemResponse created = inventoryService.createItem(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }

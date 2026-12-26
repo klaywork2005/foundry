@@ -4,6 +4,8 @@ import com.foundry.backend.dto.CreateProductDesignRequest;
 import com.foundry.backend.dto.DesignVariantResponse;
 import com.foundry.backend.dto.ProductDesignResponse;
 import com.foundry.backend.service.CatalogService;
+import com.foundry.backend.service.DuplicateResourceException;
+import com.foundry.backend.service.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -72,5 +74,50 @@ class ProductDesignControllerTest {
                 .andExpect(jsonPath("$[0].finishCode").value("BRZ"))
                 .andExpect(jsonPath("$[0].handpainted").value(true))
                 .andExpect(jsonPath("$[0].price").value(60.00));
+    }
+
+    @Test
+    void shouldReturn400WhenDesignRequestIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/designs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "skuPrefix": "",
+                                  "name": "   "
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.fieldErrors.skuPrefix").exists())
+                .andExpect(jsonPath("$.fieldErrors.name").exists());
+    }
+
+    @Test
+    void shouldReturn404WhenDesignDoesNotExist() throws Exception {
+        when(catalogService.getVariantsForDesign(999L))
+                .thenThrow(new ResourceNotFoundException("Product design not found: 999"));
+
+        mockMvc.perform(get("/api/designs/999/variants"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Product design not found: 999"));
+    }
+
+    @Test
+    void shouldReturn409WhenSkuPrefixAlreadyExists() throws Exception {
+        when(catalogService.createDesign(any(CreateProductDesignRequest.class)))
+                .thenThrow(new DuplicateResourceException("Design with SKU prefix 'DRG' already exists"));
+
+        mockMvc.perform(post("/api/designs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "skuPrefix": "DRG",
+                                  "name": "Articulated Dragon"
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Design with SKU prefix 'DRG' already exists"));
     }
 }
