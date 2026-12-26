@@ -1,4 +1,8 @@
 package com.foundry.backend.calculator;
 
-public class MaterialCostCalculator {
+import java.math.BigDecimal;
+
+public interface MaterialCostCalculator {
+
+    BigDecimal calculateMaterialCost(BigDecimal weightInGrams, BigDecimal pricePerKilogram);
 }
