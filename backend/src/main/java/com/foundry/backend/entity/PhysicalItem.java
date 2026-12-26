@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Entity
 @Table(name = "physical_items")
@@ -77,6 +78,24 @@ public class PhysicalItem {
 
     public BigDecimal getListPrice() {
         return size.getBasePrice().add(finish.getPriceSurcharge());
+    }
+
+    public Optional<PhysicalItemStatus> nextAllowedStatus() {
+        return switch (status) {
+            case PRINTING -> Optional.of(PhysicalItemStatus.CLEANUP);
+            case CLEANUP -> Optional.of(PhysicalItemStatus.ASSEMBLY);
+            case ASSEMBLY -> Optional.of(
+                    finish.isHandpainted() ? PhysicalItemStatus.PRIMING : PhysicalItemStatus.AVAILABLE);
+            case PRIMING -> Optional.of(PhysicalItemStatus.PAINTING);
+            case PAINTING -> Optional.of(PhysicalItemStatus.AVAILABLE);
+            case AVAILABLE -> Optional.of(PhysicalItemStatus.RESERVED);
+            case RESERVED -> Optional.of(PhysicalItemStatus.SOLD);
+            case SOLD -> Optional.empty();
+        };
+    }
+
+    public boolean canTransitionTo(PhysicalItemStatus target) {
+        return target != null && nextAllowedStatus().filter(target::equals).isPresent();
     }
 
     public Long getId() {
