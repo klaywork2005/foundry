@@ -64,6 +64,16 @@ export interface ApiErrorResponse {
   timestamp: string;
 }
 
+export interface AuthUser {
+  username: string;
+  roles: string[];
+}
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
 export function extractApiErrorMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     const body = err.error as Partial<ApiErrorResponse> | null;

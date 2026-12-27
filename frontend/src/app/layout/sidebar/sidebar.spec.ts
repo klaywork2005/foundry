@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Sidebar } from './sidebar';
@@ -9,7 +10,7 @@ describe('Sidebar', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Sidebar],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideHttpClient()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Sidebar);
@@ -39,5 +40,10 @@ describe('Sidebar', () => {
   it('links to Products', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('nav a[href="/products"]')?.textContent?.trim()).toBe('Products');
+  });
+
+  it('renders a Sign out button', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('button.sign-out')?.textContent?.trim()).toBe('Sign out');
   });
 });

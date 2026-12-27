@@ -7,6 +7,10 @@
   font: 16px/1.5 "Segoe UI", Arial, sans-serif;
 }
 
+:host(.auth-screen) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .page-content {
   min-width: 0;
 }

@@ -7,6 +7,41 @@
     <button type="button" (click)="loadCatalog(); loadItems()">Refresh</button>
   </header>
 
+  <section class="card new-design-card" aria-labelledby="new-design-heading">
+    <h2 id="new-design-heading">Add Product Design</h2>
+
+    @if (createDesignError(); as error) {
+      <p class="state error" role="alert">{{ error }}</p>
+    }
+
+    <form class="design-form" [formGroup]="designForm" (ngSubmit)="createDesign()" novalidate>
+      <label>
+        SKU Prefix
+        <input type="text" formControlName="skuPrefix" placeholder="DRG" maxlength="20" />
+        @if (designForm.controls.skuPrefix.touched && designForm.controls.skuPrefix.invalid) {
+          <span class="field-error">Required (max 20 chars).</span>
+        }
+      </label>
+
+      <label>
+        Design Name
+        <input type="text" formControlName="name" placeholder="Articulated Dragon" maxlength="150" />
+        @if (designForm.controls.name.touched && designForm.controls.name.invalid) {
+          <span class="field-error">Required (max 150 chars).</span>
+        }
+      </label>
+
+      <label>
+        Description
+        <input type="text" formControlName="description" placeholder="Optional notes" />
+      </label>
+
+      <button type="submit" class="primary" [disabled]="creatingDesign()">
+        {{ creatingDesign() ? 'Saving...' : 'Create design' }}
+      </button>
+    </form>
+  </section>
+
   <section class="panels">
     <article class="card">
       <h2>Product Designs</h2>
@@ -16,7 +51,7 @@
       } @else if (designsError(); as error) {
         <p class="state error" role="alert">{{ error }}</p>
       } @else if (designs().length === 0) {
-        <p class="state">No product designs yet. Create one via POST /api/designs to see its 25 variants.</p>
+        <p class="state">No product designs yet. Use the form above to add your first design.</p>
       } @else {
         <ul class="design-list">
           @for (design of designs(); track design.id) {
