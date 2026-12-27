@@ -74,6 +74,26 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RecentOrderSummary {
+  id: number;
+  orderNumber: string;
+  status: string;
+  totalAmount: number;
+}
+
+export interface DashboardSummary {
+  totalOrders: number;
+  openOrders: number;
+  totalItems: number;
+  inProductionItems: number;
+  availableItems: number;
+  soldItems: number;
+  totalRevenue: number;
+  totalProductionCost: number;
+  grossProfit: number;
+  recentOrders: RecentOrderSummary[];
+}
+
 export function extractApiErrorMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     const body = err.error as Partial<ApiErrorResponse> | null;
