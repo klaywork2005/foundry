@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,12 +19,14 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ProductDesignController.class)
+@WithMockUser(roles = "OWNER")
 class ProductDesignControllerTest {
 
     @Autowired
@@ -49,6 +52,7 @@ class ProductDesignControllerTest {
                 new ProductDesignResponse(1L, "DRG", "Articulated Dragon", "Flexi", true));
 
         mockMvc.perform(post("/api/designs")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -79,6 +83,7 @@ class ProductDesignControllerTest {
     @Test
     void shouldReturn400WhenDesignRequestIsInvalid() throws Exception {
         mockMvc.perform(post("/api/designs")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -109,6 +114,7 @@ class ProductDesignControllerTest {
                 .thenThrow(new DuplicateResourceException("Design with SKU prefix 'DRG' already exists"));
 
         mockMvc.perform(post("/api/designs")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {

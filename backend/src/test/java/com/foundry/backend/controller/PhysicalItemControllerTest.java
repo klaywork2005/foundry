@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -20,6 +21,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -27,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PhysicalItemController.class)
+@WithMockUser(roles = "OWNER")
 class PhysicalItemControllerTest {
 
     @Autowired
@@ -53,6 +56,7 @@ class PhysicalItemControllerTest {
                 .thenReturn(sampleItem(PhysicalItemStatus.PRINTING, "19.95"));
 
         mockMvc.perform(post("/api/items")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -71,6 +75,7 @@ class PhysicalItemControllerTest {
     @Test
     void shouldReturn400WhenPhysicalItemRequestIsInvalid() throws Exception {
         mockMvc.perform(post("/api/items")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -94,6 +99,7 @@ class PhysicalItemControllerTest {
                 .thenReturn(sampleItem(PhysicalItemStatus.CLEANUP, "19.95"));
 
         mockMvc.perform(patch("/api/items/1/status")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "status": "CLEANUP" }
@@ -109,6 +115,7 @@ class PhysicalItemControllerTest {
                         "Cannot move item DRG-10-BRZ-0001 from PRINTING to SOLD."));
 
         mockMvc.perform(patch("/api/items/1/status")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "status": "SOLD" }
@@ -123,6 +130,7 @@ class PhysicalItemControllerTest {
                 .thenThrow(new ResourceNotFoundException("Physical item not found: 999"));
 
         mockMvc.perform(patch("/api/items/999/status")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "status": "CLEANUP" }
@@ -137,6 +145,7 @@ class PhysicalItemControllerTest {
                 .thenReturn(sampleItem(PhysicalItemStatus.PRINTING, "19.95"));
 
         mockMvc.perform(post("/api/items/1/cost")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
