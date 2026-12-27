@@ -1,41 +1,151 @@
 @use 'app/features/orders/orders';
 
-$background-color: #ffffff;
-$primary-text: #000000;
+/* ============================================================
+   Foundry Design System — Anti-Slop + Open Props Tokens
+   Neutral surfaces, architectural hairlines, crisp rainbow accents
+   ============================================================ */
 
-html {
+:root,
+[data-theme='light'] {
   color-scheme: light;
+
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --surface-subtle: #fafafa;
+  --surface-hover: #efefef;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+
+  --text: #09090b;
+  --text-muted: #52525b;
+  --btn-primary-bg: #111113;
+  --btn-primary-bg-hover: #27272a;
+  --btn-primary-fg: #ffffff;
+
+  --danger-fg: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+
+  --badge-bg: #f1f1f3;
+  --badge-fg: #27272a;
+
+  /* Intentional, balanced rainbow accents */
+  --rb-red: #dc2626;
+  --rb-orange: #ea580c;
+  --rb-amber: #ca8a04;
+  --rb-green: #16a34a;
+  --rb-blue: #2563eb;
+  --rb-violet: #7c3aed;
+  --rainbow: linear-gradient(
+    90deg,
+    var(--rb-red),
+    var(--rb-orange),
+    var(--rb-amber),
+    var(--rb-green),
+    var(--rb-blue),
+    var(--rb-violet)
+  );
+  --rainbow-vertical: linear-gradient(
+    180deg,
+    var(--rb-red),
+    var(--rb-orange),
+    var(--rb-amber),
+    var(--rb-green),
+    var(--rb-blue),
+    var(--rb-violet)
+  );
+
+  --radius-control: var(--radius-2, 6px);
+  --radius-panel: var(--radius-2, 10px);
 }
 
-body {
-  margin: 0;
-  background: $background-color;
-  color: $primary-text;
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #09090b;
+  --surface: #141416;
+  --surface-subtle: #1b1b1f;
+  --surface-hover: #222226;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+
+  --text: #fafafa;
+  --text-muted: #a1a1aa;
+  --btn-primary-bg: #fafafa;
+  --btn-primary-bg-hover: #e4e4e7;
+  --btn-primary-fg: #09090b;
+
+  --danger-fg: #fca5a5;
+  --danger-bg: #2a1215;
+  --danger-border: #7f1d1d;
+
+  --badge-bg: #222226;
+  --badge-fg: #e4e4e7;
+
+  /* Luminous yet restrained rainbow accents against dark neutral gray/black */
+  --rb-red: #f87171;
+  --rb-orange: #fb923c;
+  --rb-amber: #facc15;
+  --rb-green: #4ade80;
+  --rb-blue: #60a5fa;
+  --rb-violet: #a78bfa;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-*, *::before, *::after {
-  box-sizing: inherit;
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geometric-humanist, 'Segoe UI', system-ui, -apple-system, sans-serif);
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, dl, dd {
+/* Single crisp 3px prismatic hairline crowning the entire workspace */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--rainbow);
+  z-index: 1000;
+  pointer-events: none;
+}
+
+h1,
+h2,
+dl,
+dd {
   margin: 0;
 }
 
+h1,
+h2 {
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+
 svg {
-  width: 1.25em;
-  height: 1.25em;
+  width: 1.2em;
+  height: 1.2em;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
+  flex-shrink: 0;
 }
 
 button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -43,4 +153,27 @@ button {
   font-weight: 600;
   color: inherit;
   opacity: 1;
+}
+
+input,
+select,
+textarea {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  transition: border-color 140ms var(--ease-3, ease), box-shadow 140ms var(--ease-3, ease);
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--rb-blue);
+  outline-offset: 2px;
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
 }

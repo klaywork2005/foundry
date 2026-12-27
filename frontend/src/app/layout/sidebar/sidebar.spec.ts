@@ -46,4 +46,13 @@ describe('Sidebar', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('button.sign-out')?.textContent?.trim()).toBe('Sign out');
   });
+
+  it('toggles dark and light theme mode', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const toggle = root.querySelector<HTMLButtonElement>('button[aria-label*="mode"]')!;
+    expect(toggle).toBeTruthy();
+    const initial = document.documentElement.getAttribute('data-theme');
+    toggle.click();
+    expect(document.documentElement.getAttribute('data-theme')).not.toBe(initial);
+  });
 });
