@@ -1,4 +1,6 @@
-<app-sidebar />
+@if (showSidebar()) {
+  <app-sidebar />
+}
 <div class="page-content">
   <router-outlet />
 </div>

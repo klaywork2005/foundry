@@ -51,6 +51,15 @@ nav {
     color: black;
     font-weight: 650;
   }
+
+  .sign-out {
+    cursor: pointer;
+
+    &:hover {
+      background: #f4f4f4;
+      color: black;
+    }
+  }
 }
 
 @media (max-width: 960px) {

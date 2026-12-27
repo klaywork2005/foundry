@@ -95,4 +95,45 @@ describe('Products', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Database temporarily unavailable');
   });
+
+  it('creates a new design via the reactive form and loads its variants', async () => {
+    httpMock.expectOne('/api/designs').flush([]);
+    httpMock.expectOne('/api/items').flush([]);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const inputs = root.querySelectorAll('.design-form input');
+    (inputs[0] as HTMLInputElement).value = 'VSE';
+    inputs[0].dispatchEvent(new Event('input'));
+    (inputs[1] as HTMLInputElement).value = 'Spiral Vase';
+    inputs[1].dispatchEvent(new Event('input'));
+    root.querySelector('.design-form')!.dispatchEvent(new Event('submit'));
+
+    const postReq = httpMock.expectOne('/api/designs');
+    expect(postReq.request.method).toBe('POST');
+    expect(postReq.request.body).toEqual({
+      skuPrefix: 'VSE',
+      name: 'Spiral Vase',
+      description: null,
+    });
+    postReq.flush({ id: 2, skuPrefix: 'VSE', name: 'Spiral Vase', description: null, active: true });
+
+    httpMock.expectOne('/api/designs/2/variants').flush([
+      {
+        designId: 2,
+        designName: 'Spiral Vase',
+        sizeInches: 6,
+        finishCode: 'WHT',
+        finishName: 'White',
+        handpainted: false,
+        price: 30,
+      },
+    ]);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(root.textContent).toContain('Spiral Vase');
+    expect(root.textContent).toContain('$30.00');
+  });
 });

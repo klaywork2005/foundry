@@ -73,6 +73,48 @@ button {
   margin-top: clamp(18px, 2vw, 28px);
 }
 
+.new-design-card {
+  margin-bottom: clamp(18px, 2vw, 28px);
+}
+
+.design-form {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.5fr) minmax(180px, 1fr) minmax(180px, 1.2fr) auto;
+  gap: 12px;
+  align-items: end;
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  input {
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font: inherit;
+    font-weight: 400;
+  }
+}
+
+button.primary {
+  background: #151515;
+  border-color: #151515;
+  color: white;
+
+  &:hover {
+    background: #2c2c2c;
+  }
+}
+
+.field-error {
+  color: #a11d1d;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .design-list {
   list-style: none;
   padding: 0;
@@ -170,7 +212,8 @@ td .badge:first-child {
     padding: 28px 20px;
   }
 
-  .panels {
+  .panels,
+  .design-form {
     grid-template-columns: 1fr;
   }
 }

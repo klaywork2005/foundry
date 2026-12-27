@@ -1,5 +1,8 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
+import { AuthService } from './core/services/auth.service';
 import { routes } from './app.routes';
 import { App } from './app';
 
@@ -7,7 +10,17 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        {
+          provide: AuthService,
+          useValue: {
+            checkSession: () => of(true),
+            logout: () => of(undefined),
+          },
+        },
+      ],
     })
       .compileComponents();
   });
