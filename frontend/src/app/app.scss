@@ -1,10 +1,12 @@
 :host {
   display: grid;
-  grid-template-columns: clamp(230px, 21vw, 320px) minmax(0, 1fr);
+  grid-template-columns: clamp(230px, 21vw, 300px) minmax(0, 1fr);
   min-height: 100vh;
-  background: #f7f7f7;
-  color: #151515;
-  font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-top: 3px;
 }
 
 :host(.auth-screen) {

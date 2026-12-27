@@ -6,143 +6,182 @@
 
 main {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1320px;
   margin-inline: auto;
-  padding: 40px clamp(28px, 4.4vw, 80px);
+  padding: 36px clamp(24px, 4vw, 64px);
+  font-variant-numeric: tabular-nums;
 }
 
 h1 {
-  font-size: 36px;
-  line-height: 1.25;
-  letter-spacing: -0.045em;
-  margin-bottom: 36px;
+  font-size: clamp(28px, 3vw, 34px);
+  line-height: 1.15;
+  margin-bottom: 28px;
 }
 
 h2 {
-  font-size: 20px;
-  letter-spacing: -0.025em;
-  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
+  margin-bottom: 16px;
 }
 
-.metrics, .panels {
+.metrics,
+.panels {
   display: grid;
-  gap: clamp(14px, 1.7vw, 28px);
+  gap: clamp(12px, 1.5vw, 20px);
 }
 
 .card {
-  background: white;
+  background: var(--surface);
   border: 1px solid $line;
-  border-radius: 16px;
-  box-shadow: 0 2px 4px #00000005;
+  border-radius: var(--radius-panel);
 }
 
 .metrics {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 
   .card {
+    position: relative;
+    overflow: hidden;
     display: grid;
-    place-content: center;
-    min-height: 168px;
-    text-align: center;
+    gap: 10px;
+    min-height: 136px;
+    padding: 22px 24px;
+    align-content: space-between;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+    }
+
+    &:nth-child(1)::before {
+      background: var(--rb-blue);
+    }
+
+    &:nth-child(2)::before {
+      background: var(--rb-green);
+    }
+
+    &:nth-child(3)::before {
+      background: var(--rb-orange);
+    }
   }
 
   dt {
-    display: grid;
-    justify-items: center;
-    gap: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
     font-weight: 600;
+    color: $muted;
   }
 
   svg {
-    width: 25px;
-    height: 25px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .card:nth-child(1) svg {
+    color: var(--rb-blue);
+  }
+
+  .card:nth-child(2) svg {
+    color: var(--rb-green);
+  }
+
+  .card:nth-child(3) svg {
+    color: var(--rb-orange);
   }
 
   dd {
-    font-size: 32px;
-    line-height: 1.2;
-    font-weight: 600;
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
 }
 
 .panels {
-  margin-top: 36px;
-  grid-template-columns: repeat(2, 1fr);
+  margin-top: 24px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
 
   .card {
-    padding: clamp(20px, 2.2vw, 36px);
+    padding: clamp(20px, 2vw, 28px);
   }
 
   a {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    color: inherit;
+    gap: 8px;
+    margin-top: 20px;
+    color: var(--text);
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    &:hover { text-decoration: underline; }
-  }
 
-  button, a {
-    margin-top: 30px;
-    font-size: 15px;
+    &:hover {
+      color: var(--rb-violet);
+    }
   }
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
   text-align: left;
 }
 
 th {
   color: $muted;
   font-weight: 500;
+  font-size: 13px;
 }
 
-th, td, .snapshot div {
-  height: 48px;
+th,
+td,
+.snapshot div {
+  height: 44px;
   padding: 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid $line;
 }
 
 .snapshot div {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  font-size: 14px;
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    font-weight: 650;
+  }
+
+  &:last-child dd {
+    color: var(--rb-green);
+  }
 }
 
 @media (max-width: 960px) {
   main {
-    padding: 28px 24px;
+    padding: 24px 20px;
   }
 }
 
 @media (max-width: 680px) {
-  h1 {
-    font-size: 30px;
-    margin-bottom: 22px;
-  }
-
-  .metrics, .panels {
+  .metrics,
+  .panels {
     grid-template-columns: 1fr;
   }
 
-  .metrics {
-    .card, dt {
-      display: flex;
-      align-items: center;
-    }
-
-    .card {
-      min-height: 76px;
-      padding: 0 20px;
-      justify-content: space-between;
-    }
-  }
-
-  .panels {
-    margin-top: 20px;
+  .metrics .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
   }
 }

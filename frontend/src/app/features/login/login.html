@@ -1,4 +1,13 @@
 <main class="login-shell">
+  <button
+    type="button"
+    class="theme-toggle"
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+  >
+    {{ theme.mode() === 'dark' ? 'Light mode' : 'Dark mode' }}
+  </button>
+
   <section class="login-card" aria-labelledby="login-heading">
     <div class="wordmark">Foundry</div>
     <h1 id="login-heading">Sign in</h1>

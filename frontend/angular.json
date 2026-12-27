@@ -30,6 +30,10 @@
               }
             ],
             "styles": [
+              "node_modules/open-props/sizes.min.css",
+              "node_modules/open-props/borders.min.css",
+              "node_modules/open-props/easings.min.css",
+              "node_modules/open-props/fonts.min.css",
               "src/styles.scss"
             ]
           },
