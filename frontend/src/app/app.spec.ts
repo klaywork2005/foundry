@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
+import { DashboardApiService } from './core/services/dashboard-api.service';
 import { routes } from './app.routes';
 import { App } from './app';
 
@@ -18,6 +19,24 @@ describe('App', () => {
           useValue: {
             checkSession: () => of(true),
             logout: () => of(undefined),
+          },
+        },
+        {
+          provide: DashboardApiService,
+          useValue: {
+            getSummary: () =>
+              of({
+                totalOrders: 0,
+                openOrders: 0,
+                totalItems: 0,
+                inProductionItems: 0,
+                availableItems: 0,
+                soldItems: 0,
+                totalRevenue: 0,
+                totalProductionCost: 0,
+                grossProfit: 0,
+                recentOrders: [],
+              }),
           },
         },
       ],

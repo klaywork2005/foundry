@@ -1,28 +1,33 @@
 <main>
   <h1>Dashboard</h1>
+
+  @if (errorMessage(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+
   <section aria-labelledby="overview">
-    <h2 id="overview">Today’s overview</h2>
+    <h2 id="overview">Shop overview</h2>
     <dl class="metrics">
       <div class="card">
         <dt>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14l2 16H3z M9 8V5a3 3 0 0 1 6 0v3" /></svg>
-          Orders today
+          Open orders
         </dt>
-        <dd>—</dd>
+        <dd>{{ summary() ? summary()!.openOrders : '—' }}</dd>
       </div>
       <div class="card">
         <dt>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18l7-7 4 4 7-9 M14 6h7v7" /></svg>
-          Sales today
+          Total revenue
         </dt>
-        <dd>—</dd>
+        <dd>{{ summary() ? (summary()!.totalRevenue | currency) : '—' }}</dd>
       </div>
       <div class="card">
         <dt>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9V3h12v6 M6 17H3V9h18v8h-3 M6 14h12v7H6z M17 11.5h1" /></svg>
-          Print jobs
+          In production
         </dt>
-        <dd>—</dd>
+        <dd>{{ summary() ? summary()!.inProductionItems : '—' }}</dd>
       </div>
     </dl>
   </section>
@@ -32,11 +37,19 @@
       <h2 id="orders">Recent orders</h2>
       <table aria-labelledby="orders">
         <thead>
-        <tr><th scope="col">Order #</th><th scope="col">Status</th></tr>
+          <tr><th scope="col">Order #</th><th scope="col">Status</th></tr>
         </thead>
         <tbody>
-        <tr><td>—</td><td>—</td></tr>
-        <tr><td>—</td><td>—</td></tr>
+          @if (summary()?.recentOrders?.length) {
+            @for (order of summary()!.recentOrders; track order.orderNumber) {
+              <tr>
+                <td>{{ order.orderNumber }}</td>
+                <td>{{ order.status }}</td>
+              </tr>
+            }
+          } @else {
+            <tr><td>—</td><td>—</td></tr>
+          }
         </tbody>
       </table>
       <a routerLink="/orders">
@@ -46,16 +59,17 @@
     </section>
 
     <section class="card" aria-labelledby="production">
-      <h2 id="production">Production snapshot</h2>
+      <h2 id="production">Inventory &amp; profit</h2>
       <dl class="snapshot">
-        <div><dt>Printers online</dt><dd>—</dd></div>
-        <div><dt>Queued jobs</dt><dd>—</dd></div>
-        <div><dt>Needs attention</dt><dd>—</dd></div>
+        <div><dt>Available units</dt><dd>{{ summary() ? summary()!.availableItems : '—' }}</dd></div>
+        <div><dt>Sold units</dt><dd>{{ summary() ? summary()!.soldItems : '—' }}</dd></div>
+        <div><dt>Production cost</dt><dd>{{ summary() ? (summary()!.totalProductionCost | currency) : '—' }}</dd></div>
+        <div><dt>Gross profit</dt><dd>{{ summary() ? (summary()!.grossProfit | currency) : '—' }}</dd></div>
       </dl>
-      <button type="button" disabled>
-        View production
+      <a routerLink="/products">
+        View products
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
-      </button>
+      </a>
     </section>
   </div>
 </main>
