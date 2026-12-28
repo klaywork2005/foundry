@@ -22,10 +22,7 @@ Foundry is an inventory, production, catalog, order, and profit management appli
 ## Pricing model
 
 Every product design supports **5 sizes × 5 finishes (25 variants)**:
-- Sizes: `6"` ($30), `8"` ($40), `10"` ($50), `12"` ($70), `13"` ($100)
-- Unpainted finishes (+$0): `White`, `Beige`, `Marble`
-- Handpainted finishes (+$10): `Handpainted Bronze`, `Handpainted Graphite`
-
+- Sizes and finishes are configurable product variants.`r`n
 ## Environment variables
 
 Secrets are never committed to Git. Set these locally (PowerShell example):
