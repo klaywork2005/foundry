@@ -1,5 +1,9 @@
 package com.foundry.backend.entity;
 
+import com.foundry.backend.dto.OrderDetails;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Version;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +25,9 @@ import java.util.List;
 @Table(name = "orders")
 public class Order {
 
+    @Version
+    private long version;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -34,6 +41,22 @@ public class Order {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private OrderStatus status = OrderStatus.NEW;
+
+    @Column(columnDefinition = "TEXT")
+    @Convert(converter = OrderDetailsConverter.class)
+    private OrderDetails details;
+
+    @Column(columnDefinition = "TEXT")
+    private String history;
+
+    public OrderDetails getDetails() { return details; }
+    public void setDetails(OrderDetails details) { this.details = details; }
+    public String getHistory() { return history; }
+
+    public void recordStatus() {
+        String entry = LocalDateTime.now().withNano(0) + " " + status;
+        history = history == null ? entry : history + "\n" + entry;
+    }
 
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO.setScale(2);

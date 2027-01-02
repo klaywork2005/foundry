@@ -1,0 +1,49 @@
+<main class="work">
+  @if (connections) {
+    <header>
+      <h1>Connections</h1>
+      <a routerLink="/orders">Orders</a>
+    </header>
+    <section>
+      <h2>Import a storefront order</h2>
+      <p>
+        Use a JSON file with one order. Enter one available inventory code for each unit. Review
+        before reserving stock.
+      </p>
+      <pre>{{ example }}</pre>
+      <label>Order file<input type="file" accept=".json" (change)="read($event)" /></label>
+      @if (draft(); as d) {
+        <p>{{ d.channel }} · {{ d.orderNumber }} · {{ d.physicalItemIds.length }} units</p>
+        <button class="primary" [disabled]="busy()" (click)="importOrder()">
+          Import and reserve
+        </button>
+      }
+    </section>
+    <section>
+      <h2>Export records</h2>
+      <p>Order exports include delivery details. Keep these files private.</p>
+      <footer>
+        <button (click)="exportOrders()">Orders JSON</button
+        ><button (click)="exportStock()">Inventory JSON</button>
+      </footer>
+    </section>
+  } @else {
+    <header><h1>Settings</h1></header>
+    <section>
+      <h2>Workspace defaults</h2>
+      <div class="fields">
+        <label>Shop on packing slips<input [(ngModel)]="shop" maxlength="80" /></label>
+        <label>Default sales channel<input maxlength="30" [(ngModel)]="channel" /></label>
+      </div>
+      <footer>
+        <button class="primary" (click)="save()">Save preferences</button
+        ><button (click)="theme.toggle()">
+          Switch to {{ theme.mode() === 'dark' ? 'light' : 'dark' }} mode
+        </button>
+      </footer>
+    </section>
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+</main>

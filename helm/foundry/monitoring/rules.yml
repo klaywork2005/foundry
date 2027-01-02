@@ -1,0 +1,28 @@
+groups:
+  - name: foundry
+    rules:
+      - alert: FoundryScrapeFailed
+        expr: up{job="foundry"} == 0
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: Prometheus cannot collect Foundry metrics.
+          description: Check the scrape target, metrics credentials, Service endpoints and API readiness.
+      - alert: FoundryDashboardSlow
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_bucket{job="foundry",uri="/api/dashboard/summary",status="200",le="0.25"}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="foundry",uri="/api/dashboard/summary",status="200"}[5m]))
+          ) < 0.95
+          and sum(increase(http_server_requests_seconds_count{job="foundry",uri="/api/dashboard/summary",status="200"}[5m])) >= 20
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Fewer than 95% of successful dashboard requests finished within 250 ms.
+      - alert: FoundryLabUnauthorized
+        expr: sum(increase(http_server_requests_seconds_count{job="foundry",status="401"}[1m])) >= 3
+        for: 10s
+        labels: {severity: lab}
+        annotations:
+          summary: The local exercise generated repeated anonymous requests.
+          description: A 401 means authentication is required. Check the client session before blaming the server.

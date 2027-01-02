@@ -1,0 +1,10 @@
+# Local cache, state, saved plans, variables and crash logs. Keep .terraform.lock.hcl in Git.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash*.log
+*.tfstate.d/
+.terraform.tfstate.lock.info

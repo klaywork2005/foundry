@@ -25,7 +25,7 @@ public class OrderItem {
     private Order order;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "physical_item_id", nullable = false, unique = true)
+    @JoinColumn(name = "physical_item_id", nullable = false)
     private PhysicalItem physicalItem;
 
     @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)

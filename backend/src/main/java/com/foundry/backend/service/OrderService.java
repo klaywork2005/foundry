@@ -1,5 +1,7 @@
 package com.foundry.backend.service;
 
+import com.foundry.backend.dto.OrderDetails;
+
 import com.foundry.backend.dto.CreateOrderRequest;
 import com.foundry.backend.dto.OrderResponse;
 import com.foundry.backend.entity.Order;
@@ -62,6 +64,8 @@ public class OrderService {
         }
 
         Order order = new Order(request.orderNumber(), request.channel());
+        order.recordStatus();
+        order.setDetails(request.details());
 
         for (Long itemId : request.physicalItemIds()) {
             PhysicalItem item = physicalItemRepository.findById(itemId)
@@ -93,12 +97,31 @@ public class OrderService {
         }
 
         order.setStatus(newStatus);
+        order.recordStatus();
+        if (newStatus == OrderStatus.CANCELLED) {
+            for (OrderItem line : order.getItems()) {
+                line.getPhysicalItem().setStatus(PhysicalItemStatus.AVAILABLE);
+            }
+        }
         if (newStatus == OrderStatus.SHIPPED) {
             for (OrderItem line : order.getItems()) {
                 line.getPhysicalItem().setStatus(PhysicalItemStatus.SOLD);
             }
         }
         return OrderResponse.from(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse saveDetails(Long id, OrderDetails details, OrderStatus nextStatus) {
+        Order order = findOrder(id);
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new InvalidStateTransitionException("This order has been cancelled.");
+        }
+        order.setDetails(details);
+        if (nextStatus != null) {
+            return updateOrderStatus(id, nextStatus);
+        }
+        return OrderResponse.from(order);
     }
 
     private Order findOrder(Long id) {

@@ -49,8 +49,34 @@ jobs:
       - name: Make Maven Wrapper executable
         run: chmod +x mvnw
 
-      - name: Run Maven tests
-        run: ./mvnw --batch-mode test
+      - name: Test, package and verify against MariaDB
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+
+      - name: Build the API image from the verified JAR
+        run: docker build --tag "foundry-backend:$GITHUB_SHA" .
+
+      - name: Smoke test the API image on the MariaDB service network
+        env:
+          DB_NETWORK: ${{ job.services.mariadb.network }}
+          FOUNDRY_DB_URL: jdbc:mariadb://mariadb:3306/foundry_test
+        run: |
+          id=$(docker run --detach --network "$DB_NETWORK" -p 127.0.0.1:18080:8080 \
+            -e FOUNDRY_DB_URL -e FOUNDRY_DB_USERNAME -e FOUNDRY_DB_PASSWORD \
+            -e FOUNDRY_ADMIN_PASSWORD "foundry-backend:$GITHUB_SHA")
+          trap 'docker rm -f "$id" >/dev/null' EXIT
+          base=http://127.0.0.1:18080
+          for attempt in {1..45}; do
+            if curl -fs --max-time 2 "$base/actuator/health" | jq -e '.status == "UP"' >/dev/null; then
+              code=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' "$base/api/dashboard/summary")
+              echo "Health UP, anonymous dashboard returned $code (expected 401)"
+              if [ "$code" = 401 ]; then exit 0; fi
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' "$id")" != true ]; then break; fi
+            sleep 2
+          done
+          docker logs --tail 100 "$id"
+          exit 1
 
   frontend:
     name: Frontend (Angular + Vitest)

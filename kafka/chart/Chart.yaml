@@ -1,0 +1,6 @@
+apiVersion: v2
+name: foundry-kafka
+description: Single-node Kafka exercise for the Foundry kind cluster
+type: application
+version: 0.1.0
+appVersion: "4.4.0"

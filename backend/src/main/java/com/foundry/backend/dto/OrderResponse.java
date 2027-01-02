@@ -14,7 +14,9 @@ public record OrderResponse(
         OrderStatus status,
         BigDecimal totalAmount,
         LocalDateTime orderedAt,
-        List<OrderItemResponse> items
+        List<OrderItemResponse> items,
+        OrderDetails details,
+        String history
 ) {
     public static OrderResponse from(Order order) {
         return new OrderResponse(
@@ -24,6 +26,8 @@ public record OrderResponse(
                 order.getStatus(),
                 order.getTotalAmount(),
                 order.getOrderedAt(),
-                order.getItems().stream().map(OrderItemResponse::from).toList());
+                order.getItems().stream().map(OrderItemResponse::from).toList(),
+                order.getDetails(),
+                order.getHistory());
     }
 }

@@ -1,74 +1,83 @@
-<main class="orders">
-  <a class="back" routerLink="/orders">← Back to orders</a>
+<main class="work">
   <header>
-    <div>
-      <h1>New order</h1>
-      <p>Manual entry for a direct sale or an order missing from a store.</p>
-    </div>
-    <div class="actions">
-      <button type="button" disabled>Save draft</button
-      ><button type="button" disabled class="primary">Create order</button>
-    </div>
+    <h1>New order</h1>
+    <a routerLink="/orders">All orders</a>
   </header>
-  <div class="columns">
-    <div class="stack">
-      <section class="box">
-        <h2>Order source</h2>
-        <div class="fields">
-          <label>Sales channel<input disabled value="Direct" /></label
-          ><label>Customer reference<input disabled value="PO-210" /></label
-          ><label>Ship by<input disabled value="Dec 24, 2026" /></label
-          ><label>Payment<input disabled value="Unpaid" /></label>
-        </div>
-      </section>
-      <section class="box">
-        <h2>Print item</h2>
-        <div class="fields">
-          <label>Product<input disabled value="Ribbed planter" /></label
-          ><label>SKU<input disabled value="PL-04" /></label
-          ><label>Material<input disabled value="PLA" /></label
-          ><label>Finish<input disabled value="Matte black" /></label
-          ><label>Size<input disabled value="120 mm" /></label
-          ><label>Quantity<input disabled value="2" /></label>
-        </div>
-        <button type="button" disabled>＋ Add item</button>
-      </section>
-    </div>
-    <div class="stack">
-      <section class="box">
-        <h2>Customer & delivery</h2>
-        <div class="fields">
-          <label>Customer<input disabled value="Sample Customer" /></label
-          ><label>Email<input disabled value="casey&#64;example.com" /></label
-          ><label>Street<input disabled value="10 Example Way" /></label
-          ><label>City<input disabled value="Portland" /></label
-          ><label>State<input disabled value="Oregon" /></label
-          ><label>ZIP code<input disabled value="97205" /></label
-          ><label>Country<input disabled value="United States" /></label
-          ><label>Service<input disabled value="Ground" /></label>
-        </div>
-      </section>
-      <section class="box">
-        <h2>Order summary</h2>
-        <dl>
+  <form #form="ngForm" (ngSubmit)="create()">
+    <section>
+      <h2>Customer & delivery</h2>
+      <div class="fields">
+        <label
+          >Order reference<input
+            name="reference"
+            required
+            maxlength="40"
+            [(ngModel)]="input.orderNumber"
+        /></label>
+        <label
+          >Sales channel<input name="channel" required maxlength="30" [(ngModel)]="input.channel"
+        /></label>
+        <label
+          >Customer<input name="customer" maxlength="150" [(ngModel)]="input.details.customer"
+        /></label>
+        <label
+          >Email<input name="email" type="email" email [(ngModel)]="input.details.email"
+        /></label>
+        <label>Ship by<input name="by" type="date" [(ngModel)]="input.details.shipBy" /></label>
+        <label
+          >Payment<select name="payment" [(ngModel)]="input.details.payment">
+            <option>Paid</option>
+            <option>Unpaid</option>
+          </select></label
+        >
+        <label
+          >Full shipping address<textarea
+            name="address"
+            maxlength="500"
+            [(ngModel)]="input.details.address"
+          ></textarea>
+        </label>
+        <label
+          >Buyer note<textarea
+            name="note"
+            maxlength="500"
+            [(ngModel)]="input.details.note"
+          ></textarea>
+        </label>
+      </div>
+    </section>
+    <section>
+      <h2>Available inventory</h2>
+      @for (i of stock(); track i.id) {
+        <label class="record"
+          ><input
+            type="checkbox"
+            [checked]="input.physicalItemIds.includes(i.id)"
+            (change)="toggle(i.id)"
+          />
           <div>
-            <dt>2 × $24.00</dt>
-            <dd>$48.00</dd>
+            {{ i.designName }} · {{ i.itemCode
+            }}<small>{{ i.sizeInches }}" · {{ i.finishName }}</small>
           </div>
-          <div>
-            <dt>Shipping</dt>
-            <dd>$6.00</dd>
-          </div>
-          <div>
-            <dt>Tax</dt>
-            <dd>$0.00</dd>
-          </div>
-          <div>
-            <dt>Total</dt>
-            <dd>$54.00</dd>
-          </div>
-        </dl>
-      </section>
-    </div>
-  </div>
+          <b>{{ i.listPrice | currency }}</b></label
+        >
+      } @empty {
+        <p>
+          No finished units. <a routerLink="/inventory">Add inventory</a> or
+          <a routerLink="/production">finish production</a>.
+        </p>
+      }
+    </section>
+    <footer>
+      <strong>{{ input.physicalItemIds.length }} units · {{ total | currency }}</strong>
+      <button type="button" (click)="discard()">Discard draft</button
+      ><button type="button" (click)="saveDraft()">Save draft</button>
+      <button class="primary" [disabled]="busy() || form.invalid || !input.physicalItemIds.length">
+        Create order
+      </button>
+    </footer>
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+  </form>
 </main>

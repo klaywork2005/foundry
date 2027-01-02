@@ -43,7 +43,7 @@
           @if (summary()?.recentOrders?.length) {
             @for (order of summary()!.recentOrders; track order.orderNumber) {
               <tr>
-                <td>{{ order.orderNumber }}</td>
+                <td><a [routerLink]="['/orders',order.id]">{{order.orderNumber}}</a></td>
                 <td>{{ order.status }}</td>
               </tr>
             }

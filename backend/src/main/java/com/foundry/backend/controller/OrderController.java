@@ -1,5 +1,8 @@
 package com.foundry.backend.controller;
 
+import com.foundry.backend.dto.OrderDetails;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.foundry.backend.dto.CreateOrderRequest;
 import com.foundry.backend.dto.OrderResponse;
 import com.foundry.backend.dto.UpdateOrderStatusRequest;
@@ -40,6 +43,13 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
+    }
+
+    @PatchMapping("/{id}/details")
+    public OrderResponse saveDetails(@PathVariable Long id,
+            @Valid @RequestBody OrderDetails details,
+            @RequestParam(required = false) com.foundry.backend.entity.OrderStatus nextStatus) {
+        return orderService.saveDetails(id, details, nextStatus);
     }
 
     @PatchMapping("/{id}/status")

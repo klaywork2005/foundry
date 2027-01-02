@@ -1,0 +1,16 @@
+# Images imported into the Chapter 13 kind node.
+appPullPolicy: Never
+web:
+  image: foundry-web:ch13
+  replicas: 1
+api:
+  image: foundry-api:ch13
+database:
+  image: mariadb:12
+
+# Reference a Secret in the release namespace. Empty selects <release>-credentials.
+existingSecret: ""
+
+# Chapter 15 opts in with helm/values-monitoring.yaml.
+monitoring:
+  enabled: false

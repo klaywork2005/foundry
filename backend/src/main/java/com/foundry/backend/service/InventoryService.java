@@ -92,6 +92,9 @@ public class InventoryService {
         PhysicalItem item = physicalItemRepository.findById(itemId)
                 .orElseThrow(() -> new ResourceNotFoundException("Physical item not found: " + itemId));
 
+        if (newStatus == PhysicalItemStatus.RESERVED || newStatus == PhysicalItemStatus.SOLD) {
+            throw new InvalidStateTransitionException("Use an order to reserve or sell inventory.");
+        }
         if (!item.canTransitionTo(newStatus)) {
             String nextHint = item.nextAllowedStatus()
                     .map(s -> " Next allowed status is " + s + ".")

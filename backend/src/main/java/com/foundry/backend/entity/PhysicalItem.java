@@ -1,5 +1,7 @@
 package com.foundry.backend.entity;
 
+import jakarta.persistence.Version;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -19,6 +21,9 @@ import java.util.Optional;
 @Entity
 @Table(name = "physical_items")
 public class PhysicalItem {
+
+    @Version
+    private long version;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

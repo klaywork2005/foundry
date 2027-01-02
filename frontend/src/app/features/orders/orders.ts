@@ -1,71 +1,69 @@
-import { computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 
-export const orders = [
-  {
-    "id": "1050",
-    "store": "Shopify",
-    "reference": "2062",
-    "customer": "Nora Reed",
-    "item": "Cable clips × 6",
-    "status": "Needs review",
-    "shipBy": "Dec 21",
-    "total": "$18.00"
-  },
-  {
-    "id": "1049",
-    "store": "eBay",
-    "reference": "35-1908",
-    "customer": "Jordan Lee",
-    "item": "Camera mount",
-    "status": "Queued",
-    "shipBy": "Dec 21",
-    "total": "$32.00"
-  },
-  {
-    "id": "1048",
-    "store": "Etsy",
-    "reference": "7821048",
-    "customer": "Sample Customer",
-    "item": "Ribbed planter + 1",
-    "status": "Printing",
-    "shipBy": "Dec 22",
-    "total": "$66.00"
-  },
-  {
-    "id": "1047",
-    "store": "Shopify",
-    "reference": "2061",
-    "customer": "Sam Patel",
-    "item": "Desk organizer",
-    "status": "Ready to ship",
-    "shipBy": "Dec 22",
-    "total": "$42.00"
-  },
-  {
-    "id": "1046",
-    "store": "Etsy",
-    "reference": "7821046",
-    "customer": "Avery Park",
-    "item": "Mini vase × 3",
-    "status": "Queued",
-    "shipBy": "Dec 23",
-    "total": "$54.00"
-  },
-  {
-    "id": "1045",
-    "store": "eBay",
-    "reference": "35-1907",
-    "customer": "Sample Customer",
-    "item": "Headphone stand",
-    "status": "Shipped",
-    "shipBy": "Dec 20",
-    "total": "$38.00"
+export interface Details {
+  customer?: string;
+  email?: string;
+  address?: string;
+  shipBy?: string;
+  payment?: string;
+  note?: string;
+  plan?: string;
+  printer?: string;
+  material?: string;
+  trays?: number;
+  grams?: number;
+  inspected?: boolean;
+  carrier?: string;
+  service?: string;
+  tracking?: string;
+  packaging?: string;
+  shipDate?: string;
+}
+export interface OrderInput {
+  orderNumber: string;
+  channel: string;
+  physicalItemIds: number[];
+  details: Details;
+}
+export interface Order {
+  id: number;
+  orderNumber: string;
+  channel: string;
+  status: string;
+  totalAmount: number;
+  orderedAt: string;
+  details: Details | null;
+  history: string | null;
+  items: {
+    physicalItemId: number;
+    itemCode: string;
+    designName: string;
+    sizeInches: number;
+    finishName: string;
+    unitPrice: number;
+  }[];
+}
+export const statuses = ['NEW', 'IN_PROGRESS', 'READY_TO_SHIP', 'SHIPPED', 'CANCELLED'];
+
+@Injectable({ providedIn: 'root' })
+export class OrdersApi {
+  private http = inject(HttpClient);
+  private url = '/api/orders';
+  list() {
+    return this.http.get<Order[]>(this.url);
   }
-];
-
-export function injectCurrentOrder() {
-  const params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
-  return computed(() => orders.find(order => order.id === params().get('id')));
+  get(id: number) {
+    return this.http.get<Order>(this.url + '/' + id);
+  }
+  create(input: OrderInput) {
+    return this.http.post<Order>(this.url, input);
+  }
+  save(id: number, details: Details, nextStatus?: string) {
+    return this.http.patch<Order>(
+      this.url + '/' + id + '/details',
+      { ...details, shipDate: details.shipDate || null, shipBy: details.shipBy || null },
+      { params: nextStatus ? { nextStatus } : undefined },
+    );
+  }
 }

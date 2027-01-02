@@ -1,65 +1,49 @@
-<main class="orders">
+<main class="work">
   <header>
-    <div>
-      <h1>Orders</h1>
-      <p>6 orders across 3 stores · Last synced at 10:42 AM</p>
-    </div>
-    <div class="actions">
-      <button type="button" disabled>Sync orders</button>
-      <a routerLink="/orders/new" class="primary">＋ New order</a>
-    </div>
+    <h1>Orders</h1>
+    <button (click)="load()">Refresh</button
+    ><a routerLink="/orders/new" class="primary">New order</a>
   </header>
-  <dl class="counts">
-    <div class="box">
-      <dt>Open orders</dt>
-      <dd>5</dd>
+  <section>
+    <div class="fields">
+      <label>Search<input [(ngModel)]="search" placeholder="Order, customer or product" /></label>
+      <label
+        >Channel<select [(ngModel)]="channel">
+          <option value="">All channels</option>
+          @for (c of channels; track c) {
+            <option>{{ c }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Status<select [(ngModel)]="status">
+          <option value="">All statuses</option>
+          @for (s of statuses; track s) {
+            <option>{{ s }}</option>
+          }
+        </select></label
+      >
     </div>
-    <div class="box">
-      <dt>Needs review</dt>
-      <dd>1</dd>
-    </div>
-    <div class="box">
-      <dt>In production</dt>
-      <dd>3</dd>
-    </div>
-    <div class="box">
-      <dt>Ready to ship</dt>
-      <dd>1</dd>
-    </div>
-  </dl>
-  <section class="box ledger" aria-label="All orders">
-    <div class="filters">
-      <input
-        type="search"
-        disabled
-        aria-label="Search orders"
-        placeholder="Search order, customer or product"
-      /><button type="button" disabled>All stores &#8964;</button
-      ><button type="button" disabled>All statuses &#8964;</button>
-    </div>
-    <table aria-label="Orders by storefront">
-      <thead>
-        <tr>
-          <th scope="col">Order</th>
-          <th scope="col">Store</th>
-          <th scope="col">Customer</th>
-          <th scope="col">Status</th>
-          <th scope="col">Ship by</th>
-          <th scope="col">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (order of orders; track order.id) {
-          <tr>
-            <th scope="row"><a [routerLink]="['/orders', order.id]">#{{ order.id }}</a></th>
-            <td>{{ order.store }}<small>#{{ order.reference }}</small></td>
-            <td>{{ order.customer }}<small>{{ order.item }}</small></td>
-            <td><span class="status">{{ order.status }}</span></td>
-            <td><span class="mobile">Ship by </span>{{ order.shipBy }}</td>
-            <td>{{ order.total }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (loading()) {
+      <p>Loading orders…</p>
+    } @else {
+      @for (o of filtered; track o.id) {
+        <a class="record" [routerLink]="['/orders', o.id]"
+          ><div>
+            <strong>{{ o.orderNumber }}</strong> · {{ o.channel
+            }}<small>{{ o.details?.customer || 'Walk-in' }} · {{ o.items.length }} units</small>
+          </div>
+          <div>
+            {{ o.status }}<small>Due {{ o.details?.shipBy || '—' }}</small>
+          </div>
+          <b>{{ o.totalAmount | currency }} ›</b></a
+        >
+      } @empty {
+        <p>No matching orders. <a routerLink="/orders/new">Create an order</a></p>
+      }
+    }
   </section>
 </main>

@@ -1,0 +1,123 @@
+<main class="work">
+  <header>
+    <h1>{{ production ? 'Production' : 'Inventory' }}</h1>
+    <a routerLink="/products">Product catalog</a>
+    <a [routerLink]="production ? '/inventory' : '/production'">{{
+      production ? 'Add inventory' : 'Production queue'
+    }}</a>
+  </header>
+  @if (production) {
+    <section>
+      <h2>Queued orders</h2>
+      @for (job of jobs(); track job.id) {
+        <a class="record" [routerLink]="['/orders', job.id, 'print-plan']">
+          <strong>{{ job.orderNumber }}</strong>
+          <span
+            >{{ job.details?.printer || 'Unassigned' }} ·
+            {{ job.details?.material || 'No material assigned' }}</span
+          >
+          <span>{{ job.details?.trays || 0 }} trays · {{ job.details?.grams || 0 }} g</span>
+        </a>
+      } @empty {
+        <p>No active order jobs. <a routerLink="/orders">Open an order to plan work</a>.</p>
+      }
+    </section>
+  }
+  @if (!production) {
+    <section>
+      <h2>Start a new unit</h2>
+      @if (!designs().length) {
+        <p><a routerLink="/products">Create a product design</a> to start making units.</p>
+      }
+      <form #add="ngForm" (ngSubmit)="create()">
+        <div class="fields">
+          <label
+            >Design<select required name="design" [(ngModel)]="designId" (change)="loadVariants()">
+              <option [ngValue]="0" disabled>Choose a design</option>
+              @for (d of designs(); track d.id) {
+                <option [ngValue]="d.id">{{ d.name }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Size and finish<select required name="variant" [(ngModel)]="variant">
+              @for (v of variants(); track $index) {
+                <option [ngValue]="v">
+                  {{ v.sizeInches }}" · {{ v.finishName }} · {{ v.price | currency }}
+                </option>
+              }
+            </select></label
+          >
+          <label
+            >Unique unit code<input required name="code" maxlength="40" [(ngModel)]="code"
+          /></label>
+          <label
+            >Known cost ($)<input
+              type="number"
+              min="0"
+              step="0.01"
+              name="price"
+              [(ngModel)]="price"
+          /></label>
+        </div>
+        <button class="primary" [disabled]="busy() || add.invalid || !variant">
+          Start printing
+        </button>
+      </form>
+    </section>
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  <section>
+    <h2>{{ visible.length }} units</h2>
+    <label
+      >Find a unit<input [(ngModel)]="search" placeholder="Code, design, finish or status"
+    /></label>
+    @for (i of visible; track i.id) {
+      <div class="record">
+        <div>
+          <strong>{{ i.designName }}</strong> · {{ i.itemCode
+          }}<small>{{ i.sizeInches }}" · {{ i.finishName }} · {{ i.status }}</small>
+        </div>
+        <div>
+          {{ i.listPrice | currency
+          }}<small>Cost {{ (i.productionCost | currency) || 'unknown' }}</small>
+        </div>
+        <button (click)="selected = i">Cost calculator</button>
+        @if (next(i)) {
+          <button class="primary" [disabled]="busy()" (click)="advance(i)">
+            Move to {{ next(i) }}
+          </button>
+        }
+      </div>
+      @if (selected?.id === i.id) {
+        <form #cost="ngForm" (ngSubmit)="calculate(i)">
+          <h2>Cost per unit · {{ i.itemCode }}</h2>
+          <div class="fields">
+            @for (key of keys; track key) {
+              <label
+                >{{ label(key)
+                }}<input
+                  type="number"
+                  min="0"
+                  step="any"
+                  required
+                  [name]="key"
+                  [(ngModel)]="costs[key]"
+              /></label>
+            }
+          </div>
+          <footer>
+            <button type="button" (click)="selected = undefined">Close</button
+            ><button class="primary" [disabled]="busy() || cost.invalid">
+              Calculate & save cost
+            </button>
+          </footer>
+        </form>
+      }
+    } @empty {
+      <p>No matching units.</p>
+    }
+  </section>
+</main>

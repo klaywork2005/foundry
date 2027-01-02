@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-smoke
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  activeDeadlineSeconds: 60
+  containers:
+    - name: smoke
+      image: {{ .Values.api.image | quote }}
+      imagePullPolicy: {{ .Values.appPullPolicy }}
+      command: ["bash", "-ec"]
+      args:
+        - |
+          set -o pipefail
+          base=http://{{ .Release.Name }}-web
+          curl --max-time 10 -fsS "$base/login" | grep -q '<app-root'
+          code=$(curl --max-time 10 -sS -o /dev/null -w '%{http_code}' "$base/api/dashboard/summary")
+          echo "Angular login served. Anonymous dashboard returned $code (expected 401)."
+          test "$code" = 401

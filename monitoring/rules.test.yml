@@ -1,0 +1,69 @@
+rule_files: [rules.yml]
+evaluation_interval: 5s
+tests:
+  - name: The scrape must fail continuously for 30 seconds and clears on recovery
+    interval: 5s
+    input_series:
+      - series: 'up{job="foundry",instance="shop-api:8080"}'
+        values: '1 0x6 1'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: FoundryScrapeFailed
+        exp_alerts: []
+      - eval_time: 35s
+        alertname: FoundryScrapeFailed
+        exp_alerts:
+          - exp_labels: {job: foundry, instance: 'shop-api:8080', severity: warning}
+            exp_annotations:
+              summary: Prometheus cannot collect Foundry metrics.
+              description: Check the scrape target, metrics credentials, Service endpoints and API readiness.
+      - eval_time: 40s
+        alertname: FoundryScrapeFailed
+        exp_alerts: []
+  - name: A sustained 90 percent within budget breaches the 95 percent objective
+    interval: 5s
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="foundry",uri="/api/dashboard/summary",status="200"}'
+        values: '0+10x24'
+      - series: 'http_server_requests_seconds_bucket{job="foundry",uri="/api/dashboard/summary",status="200",le="0.25"}'
+        values: '0+9x24'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: FoundryDashboardSlow
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: FoundryDashboardSlow
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Fewer than 95% of successful dashboard requests finished within 250 ms.
+  - name: Low volume suppresses a latency alert even when all requests are slow
+    interval: 5s
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="foundry",uri="/api/dashboard/summary",status="200"}'
+        values: '0 1x23'
+      - series: 'http_server_requests_seconds_bucket{job="foundry",uri="/api/dashboard/summary",status="200",le="0.25"}'
+        values: '0x24'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: FoundryDashboardSlow
+        exp_alerts: []
+  - name: A burst of anonymous requests fires the practice alert and then ages out
+    interval: 5s
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="foundry",uri="UNKNOWN",status="401"}'
+        values: '0x12 4x15'
+    alert_rule_test:
+      - eval_time: 70s
+        alertname: FoundryLabUnauthorized
+        exp_alerts: []
+      - eval_time: 75s
+        alertname: FoundryLabUnauthorized
+        exp_alerts:
+          - exp_labels: {severity: lab}
+            exp_annotations:
+              summary: The local exercise generated repeated anonymous requests.
+              description: A 401 means authentication is required. Check the client session before blaming the server.
+      - eval_time: 2m
+        alertname: FoundryLabUnauthorized
+        exp_alerts: []

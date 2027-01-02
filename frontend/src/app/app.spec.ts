@@ -4,6 +4,21 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
 import { DashboardApiService } from './core/services/dashboard-api.service';
+import { OrdersApi } from './features/orders/orders';
+import { InventoryApiService } from './core/services/inventory-api.service';
+import { throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+
+const orders = ['1048', '1050'].map((id) => ({
+  id,
+  orderNumber: id,
+  customer: 'Customer ' + id,
+  details: { customer: 'Customer ' + id },
+  items: [],
+  status: 'NEW',
+  totalAmount: 0,
+  channel: 'Direct',
+}));
 import { routes } from './app.routes';
 import { App } from './app';
 
@@ -14,6 +29,22 @@ describe('App', () => {
       providers: [
         provideRouter(routes),
         provideHttpClient(),
+        { provide: InventoryApiService, useValue: { listItems: () => of([]) } },
+        {
+          provide: OrdersApi,
+          useValue: {
+            list: () => of([...orders]),
+            get: (id: number) => {
+              const order = orders.find((o) => o.id === String(id));
+              return order
+                ? of(order)
+                : throwError(
+                    () =>
+                      new HttpErrorResponse({ status: 404, error: { message: 'Order not found' } }),
+                  );
+            },
+          },
+        },
         {
           provide: AuthService,
           useValue: {
@@ -40,8 +71,7 @@ describe('App', () => {
           },
         },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
   });
 
   it('should create the app', () => {
@@ -93,17 +123,17 @@ describe('App', () => {
       link!.click();
       await fixture.whenStable();
       expect(router.url).toBe(url);
-      expect(root.querySelector('h1')?.textContent).toBe(title);
+      expect(root.querySelector('h1')?.textContent?.trim()).toBe(title);
       expect(root.querySelector('nav a.active')?.textContent?.trim()).toBe('Orders');
     }
     await follow('/orders', 'Orders');
     await follow('/orders/new', 'New order');
     await follow('/orders', 'Orders');
     await follow('/orders/1048', 'Order #1048');
-    await follow('/orders/1048/print-plan', 'Print plan');
+    await follow('/orders/1048/print-plan', 'Print plan #1048');
     await follow('/orders/1048', 'Order #1048');
-    await follow('/orders/1048/shipment', 'Prepare shipment');
-    await follow('/orders/1048/packing-slip', 'Packing slip');
+    await follow('/orders/1048/shipment', 'Shipment #1048');
+    await follow('/orders/1048/packing-slip', 'Foundry · Packing slip #1048');
     await follow('/orders/1048', 'Order #1048');
     await follow('/orders', 'Orders');
   });
@@ -113,11 +143,16 @@ describe('App', () => {
     const router = TestBed.inject(Router);
     const root = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
+    const firstCustomer = orders.find((order) => order.id === '1048')!.customer;
+    const nextCustomer = orders.find((order) => order.id === '1050')!.customer;
+    expect(firstCustomer).not.toBe(nextCustomer);
     for (const [url, text] of [
-      ['/orders/1048', 'Alex Morgan'],
-      ['/orders/1050', 'Nora Reed'],
-      ['/orders/1050/shipment', 'Nora Reed'],
-      ['/orders/1050/packing-slip', 'Nora Reed'],
+      ['/orders/1048/shipment', firstCustomer],
+      ['/orders/1048/packing-slip', firstCustomer],
+      ['/orders/1048', firstCustomer],
+      ['/orders/1050', nextCustomer],
+      ['/orders/1050/shipment', nextCustomer],
+      ['/orders/1050/packing-slip', nextCustomer],
       ['/orders/9999', 'Order not found'],
       ['/missing', 'Dashboard'],
     ]) {

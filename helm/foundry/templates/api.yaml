@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: {{ .Release.Name }}-api
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+spec:
+  # Foundry stores sessions in one JVM.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-api
+  template:
+    metadata:
+      labels:
+        {{- include "foundry.labels" . | nindent 8 }}
+        app: {{ .Release.Name }}-api
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: wait-for-db
+          image: {{ .Values.api.image | quote }}
+          imagePullPolicy: {{ .Values.appPullPolicy }}
+          command: ["bash", "-c", "until : > /dev/tcp/{{ .Release.Name }}-db/3306; do sleep 2; done"]
+      containers:
+        - name: api
+          image: {{ .Values.api.image | quote }}
+          imagePullPolicy: {{ .Values.appPullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            {{- if .Values.monitoring.enabled }}
+            - name: SPRING_PROFILES_ACTIVE
+              value: monitoring
+            - name: FOUNDRY_METRICS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-monitoring-credentials
+                  key: METRICS_PASSWORD
+            {{- end }}
+            - name: FOUNDRY_DB_URL
+              value: jdbc:mariadb://{{ .Release.Name }}-db:3306/foundry
+            - name: FOUNDRY_DB_USERNAME
+              value: foundry_app
+            - name: FOUNDRY_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "foundry.secret" . }}
+                  key: DB_PASSWORD
+            - name: FOUNDRY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "foundry.secret" . }}
+                  key: ADMIN_PASSWORD
+            - name: SERVER_SERVLET_SESSION_COOKIE_NAME
+              value: FOUNDRY_HELM_{{ .Release.Name | upper | replace "-" "_" }}_SESSION
+            - name: SPRING_JPA_SHOW_SQL
+              value: "false"
+            - name: MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE
+              value: "readinessState,db"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3

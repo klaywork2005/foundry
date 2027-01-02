@@ -11,24 +11,11 @@
 	<groupId>com.foundry</groupId>
 	<artifactId>backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name> Foundry Backend </name>
+	<name>Foundry Backend</name>
 	<description>
 		Inventory, production and sales management application
 		for a 3D printing business.
 	</description>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
 	<properties>
 		<java.version>27</java.version>
 	</properties>
@@ -69,6 +56,20 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Local tests run the Flyway migration in memory. CI supplies a MariaDB URL. -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- Chapter 16 runs the Kafka exercise separately from the deployed API. -->
+		<dependency>
+			<groupId>org.apache.kafka</groupId>
+			<artifactId>kafka-clients</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- 5. Bean Validation (Jakarta Validation + Hibernate Validator) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -93,6 +94,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+			<scope>runtime</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -100,6 +106,14 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- The Spring Boot parent binds *IT to integration-test and verify. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<configuration>
+					<failIfNoTests>true</failIfNoTests>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

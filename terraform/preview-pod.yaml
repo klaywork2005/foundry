@@ -1,0 +1,18 @@
+# A dry-run admission request. No application credentials or live database are needed.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: foundry-api-preview
+  namespace: foundry-preview
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+    - name: api
+      image: foundry-api:ch15
+      imagePullPolicy: Never
+      command: ["java", "-version"]
+      resources:
+        requests:
+          cpu: 600m
+          memory: 256Mi

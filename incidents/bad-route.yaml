@@ -1,0 +1,5 @@
+# Deliberate lab fault. The Service still accepts 8080 but sends traffic to an unused port.
+spec:
+  ports:
+    - port: 8080
+      targetPort: 18080

@@ -1,0 +1,9 @@
+# Deliberate lab fault. An anonymous probe cannot read the protected dashboard.
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          readinessProbe:
+            httpGet:
+              path: /api/dashboard/summary

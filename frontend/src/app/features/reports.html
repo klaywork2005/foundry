@@ -1,0 +1,79 @@
+<main class="work">
+  <header>
+    <h1>{{ stats ? 'Stats' : 'Sales' }}</h1>
+    <a routerLink="/connections">Export data</a>
+  </header>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <section>
+    <div class="fields">
+      <label
+        >Channel<select [(ngModel)]="channel">
+          <option value="">All channels</option>
+          @for (c of channels; track c) {
+            <option>{{ c }}</option>
+          }
+        </select></label
+      >
+      <label>From<input type="date" [(ngModel)]="from" /></label
+      ><label>Through<input type="date" [(ngModel)]="until" /></label>
+    </div>
+    <p>
+      Includes open and shipped orders by order date. Cancelled orders are excluded from totals.
+    </p>
+    <div class="fields">
+      <div>
+        Order value
+        <h2>{{ revenue | currency }}</h2>
+      </div>
+      <div>
+        Units
+        <h2>{{ units.length }}</h2>
+      </div>
+      <div>
+        Estimated profit
+        <h2>{{ profit | currency }}</h2>
+      </div>
+      <div>
+        Average order
+        <h2>{{ (sales.length ? revenue / sales.length : 0) | currency }}</h2>
+      </div>
+    </div>
+    @if (missing) {
+      <p>
+        {{ missing }} units have no saved cost and are counted at zero cost.
+        <a routerLink="/inventory">Review costs</a>
+      </p>
+    }
+  </section>
+  @if (stats) {
+    <section>
+      <h2>Fulfillment breakdown</h2>
+      @for (s of statuses; track s) {
+        <div class="record">
+          <strong>{{ s }}</strong><progress
+            [max]="filtered.length || 1"
+            [value]="count(s)"
+          ></progress
+          >{{ count(s) }} ·
+          {{ count(s) / (filtered.length || 1) | percent }}
+        </div>
+      }
+    </section>
+  } @else {
+    <section>
+      <h2>Sales ledger</h2>
+      @for (o of sales; track o.id) {
+        <a class="record" [routerLink]="['/orders', o.id]"
+          ><strong>{{ o.orderNumber }} · {{ o.channel }}</strong
+          ><span>{{ o.orderedAt?.slice(0, 10) }}</span
+          ><span>{{ o.details?.payment || 'Unspecified' }}</span
+          ><b>{{ o.totalAmount | currency }}</b></a
+        >
+      } @empty {
+        <p>No orders in this period.</p>
+      }
+    </section>
+  }
+</main>

@@ -1,108 +1,180 @@
-<main class="orders">
-  @if (order(); as current) {
-    <a class="back" routerLink="/orders">← Back to orders</a>
+<main class="work">
+  <a class="screen" routerLink="/orders">← Orders</a>
+  @if (order(); as o) {
     <header>
-      <div>
-        <h1>Order #{{ current.id }}</h1>
-        <p>{{ current.store }} #{{ current.reference }}@if (current.id === '1048') { · Placed Dec 19, 2026 }</p>
-      </div>
-      <div class="actions">
-        <a routerLink="print-plan">Print plan</a>
-        <a routerLink="packing-slip">Packing slip</a>
-        <a routerLink="shipment" class="primary">Prepare shipment</a>
-      </div>
+      <h1>
+        {{
+          mode === 'packing-slip'
+            ? shop + ' · Packing slip'
+            : mode === 'print-plan'
+              ? 'Print plan'
+              : mode === 'shipment'
+                ? 'Shipment'
+                : 'Order'
+        }}
+        #{{ o.orderNumber }}
+      </h1>
+      <span>{{ o.details?.customer }}</span><span class="pill">{{ o.status }}</span
+      ><button class="screen" (click)="print()">Print</button>
     </header>
-    @if (current.id === '1048') {
-      <div class="columns">
-        <div class="stack">
-          <section class="box">
-            <h2>Order items</h2>
-            <div class="line">
-              <div>
-                <strong>Ribbed planter × 2</strong><small>PL-04 · Matte black PLA · 120 mm</small>
-              </div>
-              <b>$48.00</b>
-            </div>
-            <div class="line">
-              <div>
-                <strong>Drainage tray × 2</strong><small>TR-04 · Matte black PLA · 120 mm</small>
-              </div>
-              <b>$12.00</b>
-            </div>
-            <dl>
-              <div>
-                <dt>Subtotal</dt>
-                <dd>$60.00</dd>
-              </div>
-              <div>
-                <dt>Shipping</dt>
-                <dd>$6.00</dd>
-              </div>
-              <div>
-                <dt>Tax</dt>
-                <dd>$0.00</dd>
-              </div>
-              <div>
-                <dt>Total</dt>
-                <dd>$66.00</dd>
-              </div>
-            </dl>
-          </section>
-          <section class="box">
-            <h2>Order history</h2>
-            <div class="line">
-              <div><strong>Printing started</strong><small>Studio 01 · Ribbed planter</small></div>
-              <b>10:30 AM</b>
-            </div>
-            <div class="line">
-              <div><strong>Payment confirmed</strong><small>Imported from Etsy</small></div>
-              <b>Dec 19</b>
-            </div>
-          </section>
-        </div>
-        <div class="stack">
-          <section class="box">
-            <h2>Fulfillment</h2>
-            <dl>
-              <div>
-                <dt>Status</dt>
-                <dd><span class="status">Printing</span></dd>
-              </div>
-              <div>
-                <dt>Ship by</dt>
-                <dd>Dec 22</dd>
-              </div>
-              <div>
-                <dt>Payment</dt>
-                <dd>Paid</dd>
-              </div>
-              <div>
-                <dt>Service</dt>
-                <dd>USPS Ground Advantage</dd>
-              </div>
-            </dl>
-          </section>
-          <section class="box">
-            <h2>Ship to</h2>
-            <address>
-              Sample Customer<br />Sample Street<br />Sample City<br />United States
-            </address>
-          </section>
-          <section class="box">
-            <h2>Buyer note</h2>
-            <p>Please pack each planter with its tray.</p>
-          </section>
-        </div>
-      </div>
-    } @else {
-      <section class="box">
-        <h2>{{ current.customer }}</h2>
-        <div class="line"><strong>{{ current.item }}</strong><b>{{ current.total }}</b></div>
-        <p>{{ current.status }} · Ship by {{ current.shipBy }}</p>
+    <nav class="screen">
+      <a [routerLink]="['/orders', o.id]">Details</a>
+      <a [routerLink]="['/orders', o.id, 'print-plan']">Print plan</a>
+      <a [routerLink]="['/orders', o.id, 'packing-slip']">Packing slip</a>
+      <a [routerLink]="['/orders', o.id, 'shipment']">Shipment</a>
+    </nav>
+    @if (mode !== 'detail') {
+      <section>
+        <h2>Ship to</h2>
+        <strong>{{ details.customer || 'Walk-in' }}</strong>
+        <p class="lines">{{ details.address || 'Local collection' }}</p>
+        <p>Due {{ details.shipBy || '—' }} · {{ details.service }}</p>
+        @if (details.note) {
+          <p>{{ details.note }}</p>
+        }
       </section>
     }
-  } @else {
-    <a class="back" routerLink="/orders">← Back to orders</a>
-    <h1>Order not found</h1>
+    <section>
+      <h2>{{ o.items.length }} units · {{ o.channel }}</h2>
+      @for (i of o.items; track i.physicalItemId) {
+        <label class="record">
+          @if (mode === 'shipment' && o.status === 'READY_TO_SHIP') {
+            <input
+              type="checkbox"
+              (change)="toggle(i.physicalItemId)"
+              [checked]="packed.has(i.physicalItemId)"
+            />
+          }
+          <div>
+            {{ i.designName }} · {{ i.itemCode
+            }}<small>{{ i.sizeInches }}" · {{ i.finishName }}</small>
+          </div>
+          @if (mode === 'detail') {
+            <b>{{ i.unitPrice | currency }}</b>
+          }
+        </label>
+      }
+      @if (mode === 'detail') {
+        <footer>
+          <strong>Total {{ o.totalAmount | currency }}</strong>
+        </footer>
+      }
+    </section>
+    @if (mode === 'detail') {
+      <section>
+        <h2>Order history</h2>
+        <p class="lines">{{ o.history || o.status }}</p>
+        <footer>
+          @if (o.status === 'NEW') {
+            <button class="primary" (click)="transition(o, 'IN_PROGRESS')">
+              Start fulfillment
+            </button>
+          }
+          @if (o.status === 'IN_PROGRESS') {
+            <button
+              class="primary"
+              [disabled]="!!details.trays && !details.inspected"
+              (click)="transition(o, 'READY_TO_SHIP')"
+            >
+              Mark ready to ship
+            </button>
+          }
+          @if (o.status === 'READY_TO_SHIP') {
+            <a class="primary" [routerLink]="['/orders', o.id, 'shipment']">Prepare shipment</a>
+          }
+          @if (o.status !== 'CANCELLED' && o.status !== 'SHIPPED') {
+            <button (click)="transition(o, 'CANCELLED')">Cancel order</button>
+          }
+        </footer>
+      </section>
+      <section>
+        <h2>Customer & delivery</h2>
+        <div class="fields">
+          <label>Customer<input maxlength="150" [(ngModel)]="details.customer" /></label>
+          <label>Email<input type="email" [(ngModel)]="details.email" /></label>
+          <label>Ship by<input type="date" [(ngModel)]="details.shipBy" /></label>
+          <label
+            >Payment<select [(ngModel)]="details.payment">
+              <option>Unpaid</option>
+              <option>Paid</option>
+              <option>Refunded</option>
+            </select></label
+          >
+          <label
+            >Shipping address<textarea maxlength="500" [(ngModel)]="details.address"></textarea>
+          </label>
+          <label>Buyer note<textarea maxlength="500" [(ngModel)]="details.note"></textarea></label>
+        </div>
+      </section>
+    }
+    @if (mode === 'print-plan') {
+      <section>
+        <h2>Production & finishing</h2>
+        <div class="fields">
+          <label>Printer<input maxlength="80" [(ngModel)]="details.printer" /></label>
+          <label>Material<input maxlength="80" [(ngModel)]="details.material" /></label>
+          <label>Number of trays<input type="number" min="1" [(ngModel)]="details.trays" /></label>
+          <label>Total grams<input type="number" min="1" [(ngModel)]="details.grams" /></label>
+        </div>
+        <label
+          >Work instructions<textarea
+            rows="6"
+            maxlength="1000"
+            [(ngModel)]="details.plan"
+          ></textarea>
+        </label>
+        @if (o.status === 'NEW') {
+          <button
+            class="primary"
+            [disabled]="busy() || !details.trays || !details.printer"
+            (click)="transition(o, 'IN_PROGRESS')"
+          >
+            Queue trays
+          </button>
+        } @else if (o.status === 'IN_PROGRESS') {
+          <label class="record"
+            ><input type="checkbox" [(ngModel)]="details.inspected" />Checked dimensions, surface
+            and finish</label
+          >
+          <button
+            class="primary"
+            [disabled]="!details.inspected || busy()"
+            (click)="transition(o, 'READY_TO_SHIP')"
+          >
+            Finish inspection
+          </button>
+        }
+      </section>
+    }
+    @if (mode === 'shipment') {
+      <section>
+        <h2>Package & tracking</h2>
+        <div class="fields">
+          <label>Carrier<input [(ngModel)]="details.carrier" /></label>
+          <label>Service<input [(ngModel)]="details.service" /></label>
+          <label>Box dimensions and weight<input [(ngModel)]="details.packaging" /></label>
+          <label>Tracking number<input [(ngModel)]="details.tracking" /></label>
+          <label>Ship date<input type="date" [(ngModel)]="details.shipDate" /></label>
+        </div>
+        @if (o.status === 'READY_TO_SHIP') {
+          <p>Check every packed unit and select the ship date to confirm dispatch.</p>
+          <button
+            class="primary"
+            [disabled]="busy() || packed.size !== o.items.length || !details.shipDate"
+            (click)="save(o, true)"
+          >
+            Confirm shipment
+          </button>
+        } @else if (o.status !== 'SHIPPED') {
+          <p>Advance the order to Ready to ship from Details before dispatch.</p>
+        }
+      </section>
+    }
+    @if (mode !== 'packing-slip' && o.status !== 'CANCELLED') {
+      <button class="screen" [disabled]="busy()" (click)="save(o)">Save changes</button>
+    }
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
   }
 </main>

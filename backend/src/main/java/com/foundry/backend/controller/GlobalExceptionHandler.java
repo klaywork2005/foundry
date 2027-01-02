@@ -1,5 +1,8 @@
 package com.foundry.backend.controller;
 
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
+
 import com.foundry.backend.dto.ApiErrorResponse;
 import com.foundry.backend.service.DuplicateResourceException;
 import com.foundry.backend.service.InvalidStateTransitionException;
@@ -17,6 +20,13 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler({OptimisticLockingFailureException.class,
+            DataIntegrityViolationException.class})
+    public ResponseEntity<?> conflict() {
+        return ResponseEntity.status(409).body(java.util.Map.of(
+                "message", "This record changed or already exists. Refresh and try again."));
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(MethodArgumentNotValidException ex) {

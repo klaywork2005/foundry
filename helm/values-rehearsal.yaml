@@ -1,0 +1,3 @@
+# A release rehearsal on the same local node. Only the web tier scales.
+web:
+  replicas: 3

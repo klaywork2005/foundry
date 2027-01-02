@@ -111,6 +111,6 @@ class OrderControllerTest {
                 LocalDateTime.of(2026, 12, 26, 17, 0),
                 List.of(new OrderItemResponse(
                         1L, 1L, "DRG-10-BRZ-0001", "Articulated Dragon",
-                        10, "Handpainted Bronze", new BigDecimal("60.00"))));
+                        10, "Handpainted Bronze", new BigDecimal("60.00"))), null, null);
     }
 }

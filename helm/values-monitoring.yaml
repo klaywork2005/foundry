@@ -1,0 +1,4 @@
+api:
+  image: foundry-api:ch15
+monitoring:
+  enabled: true

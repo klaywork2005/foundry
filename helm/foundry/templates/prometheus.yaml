@@ -1,0 +1,67 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-prometheus
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: {{ .Release.Name }}-prometheus
+  ports:
+    - port: 9090
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-prometheus
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-prometheus
+  template:
+    metadata:
+      labels:
+        {{- include "foundry.labels" . | nindent 8 }}
+        app: {{ .Release.Name }}-prometheus
+      annotations:
+        checksum/monitoring: {{ include (print $.Template.BasePath "/monitoring-config.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 65534
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.17.0
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=24h
+            - --storage.tsdb.retention.size=256MB
+          ports:
+            - containerPort: 9090
+          readinessProbe:
+            httpGet: {path: /-/ready, port: 9090}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus, readOnly: true}
+            - {name: scrape, mountPath: /etc/scrape, readOnly: true}
+            - {name: data, mountPath: /prometheus}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ .Release.Name }}-monitoring
+            items:
+              - {key: prometheus.yml, path: prometheus.yml}
+              - {key: rules.yml, path: rules.yml}
+        - name: scrape
+          secret:
+            secretName: {{ .Release.Name }}-monitoring-credentials
+            items:
+              - {key: METRICS_PASSWORD, path: password}
+        - name: data
+          emptyDir: {}
+{{- end }}

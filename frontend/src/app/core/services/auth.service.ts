@@ -46,6 +46,7 @@ export class AuthService {
   }
 
   logout(): Observable<void> {
+    sessionStorage.removeItem('foundry-draft:'+location.port);
     return this.http.post<void>('/api/auth/logout', {}).pipe(
       tap(() => {
         this.user.set(null);

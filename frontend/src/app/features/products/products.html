@@ -2,7 +2,7 @@
   <header>
     <div>
       <h1>Products</h1>
-      <p>Catalog designs, 25-variant pricing matrix, and physical inventory items from the API.</p>
+      <p>Create designs and explore prices by size and finish.</p>
     </div>
     <button type="button" (click)="loadCatalog(); loadItems()">Refresh</button>
   </header>
@@ -124,7 +124,7 @@
     } @else if (itemsError(); as error) {
       <p class="state error" role="alert">{{ error }}</p>
     } @else if (items().length === 0) {
-      <p class="state">No physical items recorded yet. Add one via POST /api/items.</p>
+      <p class="state">No physical items recorded yet. Use Inventory to start printing.</p>
     } @else {
       <div class="table-wrap">
         <table>
